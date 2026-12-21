@@ -1,0 +1,120 @@
+<wxs src="./rotate.wxs" module="rot" />
+
+<view class="home-page">
+  <view class="home-page__header" style="padding-top: {{statusBarHeight}}px;">
+    <scroll-view scroll-x class="home-tabs" enhanced show-scrollbar="{{false}}">
+      <view class="home-tabs__inner">
+        <view
+          wx:for="{{tabs}}"
+          wx:key="value"
+          class="home-tabs__item {{activeTab === item.value ? 'home-tabs__item--active' : ''}}"
+          data-value="{{item.value}}"
+          bindtap="onTabChange"
+        >
+          {{item.label}}
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="alert-row" wx:if="{{activeTab === 'mine'}}">
+    <view class="alert" bindtap="onPendingTap">待确认 {{pendingCount}}</view>
+    <view class="alert alert--warn">临期 {{riskCount}}</view>
+    <view class="alert">冷藏门开着</view>
+  </view>
+
+  <view
+    class="stage"
+    bindtouchstart="{{rot.start}}"
+    catchtouchmove="{{rot.move}}"
+  >
+    <view class="stage__wall"></view>
+    <view class="stage__floor"></view>
+    <view class="stage__world">
+      <view class="rig">
+        <view class="shell shell--back"></view>
+        <view class="shell shell--left"></view>
+        <view class="shell shell--right"></view>
+        <view class="shell shell--top"></view>
+        <view class="shell shell--bottom"></view>
+
+        <view class="cavity">
+          <view class="cavity__back"></view>
+          <view class="cavity__left"></view>
+          <view class="cavity__right"></view>
+          <view class="cavity__top"></view>
+          <view class="cavity__floor"></view>
+          <view class="lamp"></view>
+          <view class="board board--top"><view class="board__top"></view></view>
+          <view class="board board--mid"><view class="board__top"></view></view>
+          <view class="crisper">
+            <view class="crisper__front"></view>
+          </view>
+
+          <template wx:for="{{cavityFoods}}" wx:key="id" is="food3d" data="{{item, selectedId}}" />
+        </view>
+
+        <view class="bezel bezel--top"></view>
+        <view class="bezel bezel--left"></view>
+        <view class="bezel bezel--right"></view>
+
+        <view class="door-hinge">
+          <view class="door">
+            <view class="door__outer">
+              <view class="door__handle"></view>
+            </view>
+            <view class="door__edge"></view>
+            <view class="door__inner">
+              <view class="bin"></view>
+              <view class="bin bin--low"></view>
+              <template wx:for="{{doorFoods}}" wx:key="id" is="food3d" data="{{item, selectedId}}" />
+            </view>
+          </view>
+        </view>
+
+        <view class="freezer" bindtap="onFreezerTap">
+          <view class="freezer__top"></view>
+          <view class="freezer__front">
+            <view class="freezer__handle"></view>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view class="stage__hint">按住拖动，绕着看冰箱</view>
+    <view class="reset" wx:if="{{activeTab === 'mine' && !itemCount}}" bindtap="onReset">放回示例物品</view>
+  </view>
+
+  <view class="panel" wx:if="{{activeTab === 'mine' && selected}}">
+    <view class="panel__title">{{selected.name}}</view>
+    <view class="panel__sub">{{selected.placedText}} · {{selected.portion}}{{selected.pending ? ' · 待确认' : ''}}</view>
+    <view class="panel__actions">
+      <view class="panel__btn panel__btn--primary" bindtap="onConfirm">确认</view>
+      <view class="panel__btn" data-field="name" bindtap="onEditText">改名称</view>
+      <view class="panel__btn" data-field="portion" bindtap="onEditText">改分量</view>
+      <view class="panel__btn" bindtap="onMove">改位置</view>
+      <view class="panel__btn" bindtap="onFinish">吃完</view>
+      <view class="panel__btn" bindtap="onThrow">扔掉</view>
+      <view class="panel__btn" bindtap="onPhoto">拍照补录</view>
+    </view>
+  </view>
+</view>
+
+<template name="food3d">
+  <view
+    class="piece piece--{{item.kind}} {{selectedId === item.id ? 'is-on' : ''}}"
+    style="transform: translate3d({{item.x}}px, {{item.y}}px, {{item.z}}px);"
+    data-id="{{item.id}}"
+    catchtap="onFoodTap"
+  >
+    <view class="piece__body">
+      <view class="piece__front"></view>
+      <view class="piece__side"></view>
+      <view class="piece__top"></view>
+    </view>
+    <view class="piece__label">
+      <text class="piece__time">{{item.placedText}}</text>
+      <text class="piece__risk piece__risk--{{item.riskClass}}">{{item.riskMark}}</text>
+      <text class="piece__portion">{{item.portion}}</text>
+    </view>
+  </view>
+</template>

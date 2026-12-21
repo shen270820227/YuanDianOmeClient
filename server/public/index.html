@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>视频回看</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f3f5f8;
+        --card: #ffffff;
+        --text: #1f2a37;
+        --muted: #6b7280;
+        --line: #e5e7eb;
+        --accent: #0f766e;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        background:
+          radial-gradient(circle at top left, #d9f3ef, transparent 40%),
+          linear-gradient(180deg, #eef3f7, var(--bg));
+        color: var(--text);
+        min-height: 100vh;
+      }
+      main {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 32px 20px 48px;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 28px;
+      }
+      p.lead {
+        margin: 0 0 24px;
+        color: var(--muted);
+      }
+      section {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 20px;
+      }
+      .list {
+        display: grid;
+        gap: 12px;
+      }
+      .item {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 12px;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .item:last-child {
+        border-bottom: 0;
+      }
+      .meta {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      a {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>视频回看</h1>
+      <p class="lead">展示第三方通过接口上传的视频，点击即可回看播放。</p>
+
+      <section>
+        <h2 style="margin: 0 0 12px; font-size: 18px">视频列表</h2>
+        <div class="list" id="list">加载中...</div>
+      </section>
+    </main>
+
+    <script>
+      const listEl = document.getElementById('list');
+
+      function formatSize(size) {
+        if (size < 1024) return size + ' B';
+        if (size < 1024 * 1024) return (size / 1024).toFixed(1) + ' KB';
+        return (size / 1024 / 1024).toFixed(1) + ' MB';
+      }
+
+      async function loadList() {
+        try {
+          const res = await fetch('/api/videos');
+          const json = await res.json();
+          const list = json.data || [];
+          if (!list.length) {
+            listEl.innerHTML = '<div class="meta">暂无视频。</div>';
+            return;
+          }
+          listEl.innerHTML = list
+            .map(
+              (item) => `
+            <div class="item">
+              <div>
+                <div>${item.originalName}</div>
+                <div class="meta">${formatSize(item.size)} · ${new Date(item.createdAt).toLocaleString()}</div>
+              </div>
+              <a href="/watch/${item.id}">回看</a>
+            </div>`
+            )
+            .join('');
+        } catch (err) {
+          listEl.innerHTML = '<div class="meta">列表加载失败。</div>';
+        }
+      }
+
+      loadList();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,44 @@
+var yaw = -38;
+var tilt = 16;
+var startX = 0;
+var startY = 0;
+var baseYaw = -38;
+var baseTilt = 16;
+
+function clamp(value, min, max) {
+  if (value < min) return min;
+  if (value > max) return max;
+  return value;
+}
+
+function paint(ins) {
+  var world = ins.selectComponent('.stage__world');
+  if (!world) return;
+  world.setStyle({
+    transform: 'rotateX(' + tilt + 'deg) rotateY(' + yaw + 'deg)',
+  });
+}
+
+function start(event, ins) {
+  var touch = event.touches[0];
+  if (!touch) return false;
+  startX = touch.clientX;
+  startY = touch.clientY;
+  baseYaw = yaw;
+  baseTilt = tilt;
+  return false;
+}
+
+function move(event, ins) {
+  var touch = event.touches[0];
+  if (!touch) return false;
+  yaw = clamp(baseYaw + (touch.clientX - startX) * 0.5, -120, 48);
+  tilt = clamp(baseTilt + (startY - touch.clientY) * 0.16, 6, 34);
+  paint(ins);
+  return false;
+}
+
+module.exports = {
+  start: start,
+  move: move,
+};

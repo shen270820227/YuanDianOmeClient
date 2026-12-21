@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>视频回看</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #0b1220;
+        color: #e5e7eb;
+        font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      }
+      main {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 24px 16px 40px;
+      }
+      a {
+        color: #5eead4;
+        text-decoration: none;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 12px 0;
+        word-break: break-all;
+      }
+      .meta {
+        color: #9ca3af;
+        font-size: 14px;
+        margin-bottom: 16px;
+      }
+      video {
+        width: 100%;
+        max-height: 70vh;
+        background: #000;
+        border-radius: 12px;
+      }
+      .error {
+        margin-top: 40px;
+        color: #fca5a5;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a href="/">← 返回列表</a>
+      <div id="content">加载中...</div>
+    </main>
+    <script>
+      const id = location.pathname.split('/').pop();
+      const content = document.getElementById('content');
+
+      function formatSize(size) {
+        if (size < 1024) return size + ' B';
+        if (size < 1024 * 1024) return (size / 1024).toFixed(1) + ' KB';
+        return (size / 1024 / 1024).toFixed(1) + ' MB';
+      }
+
+      fetch('/api/videos/' + id)
+        .then((res) => res.json())
+        .then((json) => {
+          if (json.code !== 200 || !json.data) {
+            throw new Error(json.message || '视频不存在');
+          }
+          const item = json.data;
+          content.innerHTML = `
+            <h1>${item.originalName}</h1>
+            <div class="meta">${formatSize(item.size)} · ${new Date(item.createdAt).toLocaleString()}</div>
+            <video controls autoplay src="${item.playUrl}"></video>
+          `;
+          document.title = item.originalName + ' - 回看';
+        })
+        .catch((err) => {
+          content.innerHTML = `<div class="error">${err.message}</div>`;
+        });
+    </script>
+  </body>
+</html>

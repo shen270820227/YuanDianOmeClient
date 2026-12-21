@@ -1,0 +1,61 @@
+.my {
+  height: calc(100vh - 56px);
+  overflow-y: auto;
+
+  --td-navbar-bg-color: transparent;
+
+  .nav-bg {
+    width: 750rpx;
+    height: 200rpx;
+    position: fixed;
+    top: 0;
+  }
+
+  &-info,
+  &-setting {
+    background-color: #fff;
+  }
+
+  &-info {
+    border-radius: 24rpx;
+    margin: 8rpx 32rpx 0;
+    overflow: hidden;
+
+    .cell-class-title {
+      font-weight: 600 !important;
+    }
+
+    .cell-class-center {
+      display: flex;
+      align-items: center !important;
+    }
+
+    --td-spacer-1: 32rpx;
+
+    &__person {
+      .name {
+        line-height: 48rpx;
+        font-size: 32rpx;
+        color: #000000e6;
+        font-weight: 600;
+      }
+
+      .tags {
+        display: flex;
+        margin-top: 16rpx;
+
+        --td-text-color-primary: #000000e6;
+        --td-tag-medium-font-size: 20rpx;
+        --td-tag-medium-icon-size: 24rpx;
+      }
+
+      .tag:not(:last-child) {
+        margin-right: 16rpx;
+      }
+    }
+  }
+
+  &-setting {
+    margin: 32rpx;
+  }
+}

@@ -1,0 +1,74 @@
+<view class="space-page">
+  <view class="space-page__header" style="padding-top: {{statusBarHeight}}px;">
+    <scroll-view scroll-x class="space-tabs" enhanced show-scrollbar="{{false}}">
+      <view class="space-tabs__inner">
+        <view
+          wx:for="{{tabs}}"
+          wx:key="value"
+          class="space-tabs__item {{activeTab === item.value ? 'space-tabs__item--active' : ''}}"
+          data-value="{{item.value}}"
+          bindtap="onTabChange"
+          bindlongpress="onTabLongPress"
+        >
+          {{item.label}}
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 设备：正方形卡片 + 设备图标 -->
+  <view class="space-page__body" wx:if="{{activeTab === 'device'}}">
+    <view class="device-grid">
+      <view
+        class="device-card"
+        wx:for="{{deviceList}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="onDeviceTap"
+      >
+        <view class="device-card__top">
+          <view class="device-card__name">{{item.name}}</view>
+          <view class="device-card__meta">
+            <text class="device-card__status {{item.online ? 'is-online' : ''}}">{{item.online ? '在线' : '离线'}}</text>
+            <text class="device-card__divider">|</text>
+            <text>{{item.room}}</text>
+          </view>
+        </view>
+        <view wx:if="{{item.kind === 'ome'}}" class="device-card__ome">
+          <view class="ome-glyph__door"></view>
+          <view class="ome-glyph__freezer"></view>
+        </view>
+        <image wx:else class="device-card__icon" src="{{item.icon}}" mode="aspectFit" />
+      </view>
+    </view>
+
+    <view class="space-empty" wx:if="{{!deviceList.length}}">暂无设备，点击下方添加</view>
+
+    <view class="device-add" bindtap="onAddDevice">+ 添加设备</view>
+  </view>
+
+  <!-- 我家 / xx家：网络情况、设备回放、畅连通话 -->
+  <view class="space-page__body" wx:else>
+    <view class="feature-grid">
+      <view class="feature-tile feature-tile--network" data-key="network" bindtap="onFeatureTap">
+        <view class="feature-tile__title">网络情况</view>
+        <view class="feature-tile__level">{{networkInfo.level}}</view>
+        <view class="feature-tile__speed">
+          <view>↑ {{networkInfo.upload}}</view>
+          <view>↓ {{networkInfo.download}}</view>
+        </view>
+        <view class="feature-tile__fab feature-tile__fab--blue">↑</view>
+      </view>
+
+      <view class="feature-tile feature-tile--replay" data-key="replay" bindtap="onFeatureTap">
+        <view class="feature-tile__title">设备回放</view>
+        <view class="feature-tile__center-icon">▶</view>
+      </view>
+
+      <view class="feature-tile feature-tile--call" data-key="call" bindtap="onFeatureTap">
+        <view class="feature-tile__title">畅连通话</view>
+        <view class="feature-tile__fab feature-tile__fab--green feature-tile__fab--lg">通</view>
+      </view>
+    </view>
+  </view>
+</view>

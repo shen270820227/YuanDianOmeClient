@@ -1,0 +1,26 @@
+<view class="replay-page">
+  <view class="replay-page__header">{{homeName}} · 设备回放</view>
+  <view class="replay-page__tip">来自视频上传接口的录像列表</view>
+
+  <view class="replay-list" wx:if="{{videoList.length}}">
+    <view class="replay-item" wx:for="{{videoList}}" wx:key="id">
+      <view class="replay-item__info">
+        <view class="replay-item__name">{{item.originalName}}</view>
+        <view class="replay-item__meta">{{item.sizeText}} · {{item.timeText}}</view>
+      </view>
+      <video
+        class="replay-item__player"
+        src="{{item.playUrl}}"
+        controls
+        show-center-play-btn
+        object-fit="contain"
+      />
+    </view>
+  </view>
+
+  <view class="replay-empty" wx:elif="{{!loading}}">
+    <view>暂无上传视频</view>
+    <view class="replay-empty__sub">第三方调用上传接口后，将在此展示</view>
+  </view>
+  <view class="replay-empty" wx:else>加载中...</view>
+</view>

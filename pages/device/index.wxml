@@ -1,0 +1,22 @@
+<view class="device-page">
+  <view class="device-hero">
+    <view class="device-hero__glyph">
+      <view class="device-hero__door"></view>
+      <view class="device-hero__freezer"></view>
+    </view>
+    <view class="device-hero__name">元点 Ome</view>
+    <view class="device-hero__meta">厨房 · {{onlineText}}</view>
+  </view>
+
+  <view class="group">
+    <view class="row" wx:for="{{rows}}" wx:key="label">
+      <view class="row__label">{{item.label}}</view>
+      <view class="row__value">{{item.value}}</view>
+    </view>
+  </view>
+
+  <view class="actions">
+    <view class="action" bindtap="onCalibrate">视角校准</view>
+    <view class="action action--ghost" bindtap="onClean">镜头怎么擦</view>
+  </view>
+</view>

@@ -1,0 +1,21 @@
+<view class="sub-page">
+  <view class="plan">
+    <view class="plan__name">首年服务</view>
+    <view class="plan__price">已含在设备里</view>
+    <view class="plan__next">次年 89.9 元/年，到期前再提醒续费</view>
+  </view>
+
+  <view class="group">
+    <view class="group__title">本月用量</view>
+    <view class="quota" wx:for="{{quotas}}" wx:key="name">
+      <view class="quota__head">
+        <text>{{item.name}}</text>
+        <text>{{item.used}} / {{item.total}}</text>
+      </view>
+      <view class="quota__track">
+        <view class="quota__bar" style="width: {{item.percent}}%;"></view>
+      </view>
+    </view>
+    <view class="group__note">超出后改为模板回答和待确认，服务不会停。</view>
+  </view>
+</view>

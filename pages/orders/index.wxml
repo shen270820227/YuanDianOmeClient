@@ -1,0 +1,10 @@
+<view class="order-page">
+  <view class="order" wx:for="{{orders}}" wx:key="id">
+    <view class="order__head">
+      <view class="order__title">{{item.title}}</view>
+      <view class="order__status">{{item.status}}</view>
+    </view>
+    <view class="order__meta">{{item.meta}}</view>
+    <view class="order__price">{{item.price}}</view>
+  </view>
+</view>
