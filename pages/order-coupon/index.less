@@ -1,0 +1,58 @@
+.coupon {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 28rpx;
+}
+
+.coupon__amount {
+  width: 180rpx;
+  min-height: 168rpx;
+  background: #fff4ea;
+  color: #e37318;
+  font-size: 52rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.coupon__amount text {
+  font-size: 28rpx;
+  margin-right: 4rpx;
+}
+
+.coupon__meta {
+  flex: 1;
+  min-width: 0;
+  padding: 0 20rpx;
+}
+
+.coupon__title {
+  font-size: 30rpx;
+  font-weight: 650;
+}
+
+.coupon__desc,
+.coupon__expire {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: rgba(0, 0, 0, 0.4);
+}
+
+.coupon__action {
+  margin-right: 24rpx;
+  color: #e37318;
+  font-size: 24rpx;
+}
+
+.coupon.is-off .coupon__amount {
+  background: #f3f4f6;
+  color: rgba(0, 0, 0, 0.28);
+}
+
+.coupon.is-off .coupon__action {
+  color: rgba(0, 0, 0, 0.28);
+}

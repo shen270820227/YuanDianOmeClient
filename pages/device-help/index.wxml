@@ -1,0 +1,22 @@
+<view class="help-wrap">
+  <view class="group" wx:if="{{type === 'info'}}">
+    <view class="row" wx:for="{{rows}}" wx:key="label">
+      <view class="row__label">{{item.label}}</view>
+      <view class="row__value">{{item.value}}</view>
+    </view>
+  </view>
+
+  <view class="help-card" wx:else>
+    <view class="help-card__title">{{title}}</view>
+    <view class="help-card__text" wx:for="{{paragraphs}}" wx:key="*this">{{item}}</view>
+    <textarea
+      wx:if="{{type === 'feedback'}}"
+      class="help-input"
+      maxlength="200"
+      placeholder="请输入问题或建议"
+      value="{{feedback}}"
+      bindinput="onFeedback"
+    />
+    <view class="help-btn" wx:if="{{type === 'feedback'}}" bindtap="onSubmit">提交</view>
+  </view>
+</view>

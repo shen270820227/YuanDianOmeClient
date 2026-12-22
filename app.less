@@ -1,9 +1,118 @@
-/**app.wxss**/
 page {
-  background-color: #f3f3f3;
+  background-color: #f5f6f8;
+  color: rgba(0, 0, 0, 0.88);
+  font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
 
 .page {
   height: 100vh;
   background-color: #fff;
+}
+
+.sub-page {
+  min-height: 100vh;
+  background: #f5f6f8;
+  padding: 24rpx 32rpx 48rpx;
+  box-sizing: border-box;
+}
+
+.switch {
+  width: 88rpx;
+  height: 52rpx;
+  border-radius: 999rpx;
+  background: #d0d5dd;
+  position: relative;
+  flex-shrink: 0;
+}
+.switch.is-on {
+  background: #2f6bff;
+}
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 6rpx;
+  left: 6rpx;
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  background: #fff;
+}
+.switch.is-on::after {
+  left: 42rpx;
+}
+
+.sheet-mask {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 40;
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 32rpx 36rpx;
+  box-sizing: border-box;
+}
+.sheet-card {
+  width: 100%;
+  background: #fff;
+  border-radius: 32rpx;
+  padding: 36rpx 32rpx 32rpx;
+  box-shadow: 0 20rpx 56rpx rgba(20, 24, 32, 0.16);
+}
+.sheet-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  margin-bottom: 16rpx;
+}
+.sheet-text {
+  font-size: 28rpx;
+  color: rgba(0, 0, 0, 0.62);
+  line-height: 1.55;
+}
+.sheet-input {
+  width: 100%;
+  margin-top: 24rpx;
+  height: 80rpx;
+  border: 1px solid #e5e7eb;
+  border-radius: 16rpx;
+  padding: 0 20rpx;
+  font-size: 28rpx;
+  box-sizing: border-box;
+}
+.sheet-actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 32rpx;
+}
+.sheet-btn {
+  flex: 1;
+  height: 80rpx;
+  border-radius: 999rpx;
+  background: #f2f4f7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+}
+.sheet-btn--primary {
+  background: #2f6bff;
+  color: #fff;
+}
+.sheet-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  margin-top: 16rpx;
+}
+.sheet-choice {
+  height: 84rpx;
+  border-radius: 20rpx;
+  background: #f5f6f8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
 }

@@ -1,0 +1,106 @@
+<view class="user-setting" wx:if="{{view === 'main'}}">
+  <view class="user-setting__group">
+    <view class="user-setting__row" data-view="notify" bindtap="onOpen">
+      <text class="user-setting__label">消息通知</text>
+      <text class="user-setting__arrow">›</text>
+    </view>
+  </view>
+  <view class="user-setting__group">
+    <view class="user-setting__row" data-view="wechat" bindtap="onOpen">
+      <text class="user-setting__label">微信推送信息</text>
+      <text class="user-setting__arrow">›</text>
+    </view>
+  </view>
+  <view class="user-setting__group">
+    <view class="user-setting__row" data-view="choice" data-type="video" bindtap="onOpen">
+      <text class="user-setting__label">视频自动播放设置</text>
+      <view class="user-setting__right">
+        <text class="user-setting__value">{{videoText}}</text>
+        <text class="user-setting__arrow">›</text>
+      </view>
+    </view>
+    <view class="user-setting__row">
+      <text class="user-setting__label">设备和智能按钮音效</text>
+      <view class="switch {{buttonSound ? 'is-on' : ''}}" data-key="buttonSound" bindtap="onSwitch"></view>
+    </view>
+    <view class="user-setting__row">
+      <text class="user-setting__label">设备和智能按钮振动</text>
+      <view class="switch {{buttonVibrate ? 'is-on' : ''}}" data-key="buttonVibrate" bindtap="onSwitch"></view>
+    </view>
+    <view class="user-setting__row">
+      <text class="user-setting__label">自动发现设备</text>
+      <view class="switch {{autoDiscover ? 'is-on' : ''}}" data-key="autoDiscover" bindtap="onSwitch"></view>
+    </view>
+    <view class="user-setting__row">
+      <text class="user-setting__label">家庭成员推荐</text>
+      <view class="switch {{familyRecommend ? 'is-on' : ''}}" data-key="familyRecommend" bindtap="onSwitch"></view>
+    </view>
+    <view class="user-setting__row user-setting__row--stack" data-view="choice" data-type="launch" bindtap="onOpen">
+      <view class="user-setting__main">
+        <text class="user-setting__label">启动页设置</text>
+        <text class="user-setting__desc">启动 App 后，优先展示的页面</text>
+      </view>
+      <text class="user-setting__arrow">›</text>
+    </view>
+  </view>
+  <view class="user-setting__group">
+    <view class="user-setting__row user-setting__row--stack" bindtap="onScan">
+      <view class="user-setting__main">
+        <text class="user-setting__label">扫一扫</text>
+        <text class="user-setting__desc">扫描设备上的二维码，连接网络</text>
+      </view>
+      <text class="user-setting__arrow">›</text>
+    </view>
+  </view>
+  <view class="user-setting__group">
+    <view class="user-setting__row">
+      <text class="user-setting__label">地区</text>
+      <text class="user-setting__value">{{region}}</text>
+    </view>
+    <view class="user-setting__row" data-view="choice" data-type="language" bindtap="onOpen">
+      <text class="user-setting__label">语言</text>
+      <text class="user-setting__arrow">›</text>
+    </view>
+  </view>
+  <view class="user-setting__group">
+    <view class="user-setting__row" bindtap="onUpdate">
+      <text class="user-setting__label">检查应用更新</text>
+    </view>
+  </view>
+</view>
+
+<view class="user-setting" wx:if="{{view === 'notify'}}">
+  <view class="user-setting__group">
+    <view class="user-setting__row">
+      <text class="user-setting__label">设备通知</text>
+      <view class="switch {{notifyDevice ? 'is-on' : ''}}" data-key="notifyDevice" bindtap="onSwitch"></view>
+    </view>
+    <view class="user-setting__row">
+      <text class="user-setting__label">订单通知</text>
+      <view class="switch {{notifyOrder ? 'is-on' : ''}}" data-key="notifyOrder" bindtap="onSwitch"></view>
+    </view>
+    <view class="user-setting__row">
+      <text class="user-setting__label">系统通知</text>
+      <view class="switch {{notifySystem ? 'is-on' : ''}}" data-key="notifySystem" bindtap="onSwitch"></view>
+    </view>
+  </view>
+</view>
+
+<view class="user-setting" wx:if="{{view === 'wechat'}}">
+  <view class="user-setting__group">
+    <view class="user-setting__row">
+      <text class="user-setting__label">允许微信推送</text>
+      <view class="switch {{wechatPush ? 'is-on' : ''}}" data-key="wechatPush" bindtap="onSwitch"></view>
+    </view>
+  </view>
+  <view class="user-setting__note">关闭后，设备提醒和订单进度将不再通过微信推送。</view>
+</view>
+
+<view class="user-setting" wx:if="{{view === 'choice'}}">
+  <view class="user-setting__group">
+    <view class="user-setting__row" wx:for="{{choiceOptions}}" wx:key="id" data-id="{{item.id}}" bindtap="onChoice">
+      <text class="user-setting__label">{{item.name}}</text>
+      <text class="user-setting__check" wx:if="{{choiceValue === item.id}}">✓</text>
+    </view>
+  </view>
+</view>

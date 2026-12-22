@@ -1,10 +1,21 @@
-<view class="order-page">
-  <view class="order" wx:for="{{orders}}" wx:key="id">
-    <view class="order__head">
-      <view class="order__title">{{item.title}}</view>
-      <view class="order__status">{{item.status}}</view>
+<view class="sub-page">
+  <view class="order-notice" wx:if="{{!noticeHidden}}">
+    <text class="order-notice__icon">i</text>
+    <text class="order-notice__text">买菜平台订单请前往对应 App 查看</text>
+    <text class="order-notice__close" bindtap="onCloseNotice">×</text>
+  </view>
+  <view class="order-hub">
+    <view class="order-hub__row" data-url="/pages/order-list/index" bindtap="onOpen">
+      <text>我的订单</text>
+      <text class="order-hub__arrow">›</text>
     </view>
-    <view class="order__meta">{{item.meta}}</view>
-    <view class="order__price">{{item.price}}</view>
+    <view class="order-hub__row" data-url="/pages/order-address/index" bindtap="onOpen">
+      <text>收货地址</text>
+      <text class="order-hub__arrow">›</text>
+    </view>
+    <view class="order-hub__row" data-url="/pages/order-coupon/index" bindtap="onOpen">
+      <text>我的优惠券</text>
+      <text class="order-hub__arrow">›</text>
+    </view>
   </view>
 </view>

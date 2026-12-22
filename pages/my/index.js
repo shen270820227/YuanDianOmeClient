@@ -1,68 +1,67 @@
-import request from '~/api/request';
-import useToastBehavior from '~/behaviors/useToast';
+const ome = require('../../utils/ome');
 
 Page({
-  behaviors: [useToastBehavior],
-
   data: {
-    isLoad: false,
-    personalInfo: {},
-    settingList: [
-      { name: '账号资料', icon: 'user', type: 'account' },
-      { name: '订阅', icon: 'discount', type: 'subscription', url: '/pages/subscription/index' },
-      { name: '订单', icon: 'cart', type: 'orders', url: '/pages/orders/index' },
-      { name: '功能设置', icon: 'setting', type: 'feature', url: '/pages/feature-setting/index' },
-      { name: '联系客服', icon: 'service', type: 'service' },
-    ],
+    statusBarHeight: 20,
+    navBarHeight: 44,
+    navRightPad: 96,
+    loggedIn: false,
+    displayName: '',
+    phoneText: '',
+    image: '',
   },
 
-  async onShow() {
+  onLoad() {
+    this.setData(ome.navMetrics());
+  },
+
+  onShow() {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ value: 'my' });
     }
-
-    const Token = wx.getStorageSync('access_token');
-    try {
-      const personalInfo = await this.getPersonalInfo();
-      if (Token) {
-        this.setData({
-          isLoad: true,
-          personalInfo,
-        });
-      }
-    } catch (e) {
-      if (!Token) {
-        this.setData({ isLoad: false, personalInfo: {} });
-      }
-    }
-  },
-
-  async getPersonalInfo() {
-    const info = await request('/api/genPersonalInfo').then((res) => res.data.data);
-    return info;
-  },
-
-  onLogin() {
-    wx.navigateTo({
-      url: '/pages/login/login',
+    const info = ome.loadUser();
+    this.setData({
+      loggedIn: !!info.loggedIn,
+      displayName: ome.displayName(info.name),
+      phoneText: ome.maskPhone(info.phone || ome.DEFAULT_PHONE),
+      image: info.image || '',
     });
   },
 
-  onNavigateTo() {
-    wx.navigateTo({ url: `/pages/my/info-edit/index` });
+  onAccount() {
+    wx.navigateTo({ url: '/pages/account/index' });
   },
 
-  onEleClick(e) {
-    const { name, url, type } = e.currentTarget.dataset.data;
-    if (type === 'account') {
-      if (this.data.isLoad) {
-        wx.navigateTo({ url: '/pages/my/info-edit/index' });
-      } else {
-        this.onLogin();
-      }
-      return;
-    }
-    if (url) return;
-    this.onShowToast('#t-toast', name);
+  onLogin() {
+    wx.navigateTo({ url: '/pages/login/login' });
+  },
+
+  onSubscription() {
+    wx.navigateTo({ url: '/pages/subscription/index' });
+  },
+
+  onOrders() {
+    wx.navigateTo({ url: '/pages/orders/index' });
+  },
+
+  onSettings() {
+    wx.navigateTo({ url: '/pages/settings/index' });
+  },
+
+  onHelp() {
+    wx.navigateTo({ url: '/pages/help/index' });
+  },
+
+  onLogoutAsk() {
+    wx.showModal({
+      title: '退出账号',
+      content: '退出后需要重新登录。',
+      confirmText: '退出',
+      success: (res) => {
+        if (!res.confirm) return;
+        ome.logout();
+        this.onShow();
+      },
+    });
   },
 });

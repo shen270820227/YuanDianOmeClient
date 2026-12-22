@@ -1,42 +1,25 @@
 {
   "pages": ["pages/home/index", "pages/space/index", "pages/my/index"],
-  "usingComponents": {
-    "t-toast": "tdesign-miniprogram/toast/toast"
-  },
+  "usingComponents": {},
   "subpackages": [
-    {
-      "root": "pages/search",
-      "name": "search",
-      "pages": ["index"]
-    },
-    {
-      "root": "pages/my/info-edit",
-      "name": "edit",
-      "pages": ["index"]
-    },
     {
       "root": "pages/login",
       "name": "login",
       "pages": ["login"]
     },
     {
-      "root": "pages/loginCode",
-      "name": "loginCode",
-      "pages": ["loginCode"]
-    },
-    {
-      "root": "pages/dataCenter",
-      "name": "dataCenter",
+      "root": "pages/register",
+      "name": "register",
       "pages": ["index"]
     },
     {
-      "root": "pages/setting",
-      "name": "setting",
+      "root": "pages/account",
+      "name": "account",
       "pages": ["index"]
     },
     {
-      "root": "pages/release",
-      "name": "release",
+      "root": "pages/message",
+      "name": "message",
       "pages": ["index"]
     },
     {
@@ -50,6 +33,26 @@
       "pages": ["index"]
     },
     {
+      "root": "pages/device-feature",
+      "name": "deviceFeature",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/device-help",
+      "name": "deviceHelp",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/fridge-model",
+      "name": "fridgeModel",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/add-device",
+      "name": "addDevice",
+      "pages": ["index"]
+    },
+    {
       "root": "pages/subscription",
       "name": "subscription",
       "pages": ["index"]
@@ -60,31 +63,66 @@
       "pages": ["index"]
     },
     {
-      "root": "pages/feature-setting",
-      "name": "featureSetting",
+      "root": "pages/order-list",
+      "name": "orderList",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/order-detail",
+      "name": "orderDetail",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/order-address",
+      "name": "orderAddress",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/order-coupon",
+      "name": "orderCoupon",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/settings",
+      "name": "settings",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/help",
+      "name": "help",
       "pages": ["index"]
     }
   ],
   "window": {
     "backgroundTextStyle": "light",
     "navigationBarBackgroundColor": "#fff",
-    "navigationBarTitleText": "Weixin",
-    "navigationBarTextStyle": "black"
+    "navigationBarTitleText": "元点 Ome",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f5f6f8"
   },
   "tabBar": {
     "custom": true,
+    "color": "#8b9098",
+    "selectedColor": "#2f6bff",
+    "backgroundColor": "#ffffff",
     "list": [
       {
         "pagePath": "pages/home/index",
-        "text": "首页"
+        "text": "首页",
+        "iconPath": "static/ome/home.png",
+        "selectedIconPath": "static/ome/home-on.png"
       },
       {
         "pagePath": "pages/space/index",
-        "text": "空间"
+        "text": "空间",
+        "iconPath": "static/ome/space.png",
+        "selectedIconPath": "static/ome/space-on.png"
       },
       {
         "pagePath": "pages/my/index",
-        "text": "我"
+        "text": "我的",
+        "iconPath": "static/ome/my.png",
+        "selectedIconPath": "static/ome/my-on.png"
       }
     ]
   },

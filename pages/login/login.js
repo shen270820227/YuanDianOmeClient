@@ -1,85 +1,47 @@
-import request from '~/api/request';
+const ome = require('../../utils/ome');
 
 Page({
   data: {
-    phoneNumber: '',
-    isPhoneNumber: false,
-    isCheck: false,
-    isSubmit: false,
-    isPasswordLogin: false,
-    passwordInfo: {
-      account: '',
-      password: '',
-    },
-    radioValue: '',
+    statusBarHeight: 20,
+    phone: '',
+    password: '',
+    agreed: false,
   },
 
-  /* 自定义功能函数 */
-  changeSubmit() {
-    if (this.data.isPasswordLogin) {
-      if (this.data.passwordInfo.account !== '' && this.data.passwordInfo.password !== '' && this.data.isCheck) {
-        this.setData({ isSubmit: true });
-      } else {
-        this.setData({ isSubmit: false });
-      }
-    } else if (this.data.isPhoneNumber && this.data.isCheck) {
-      this.setData({ isSubmit: true });
-    } else {
-      this.setData({ isSubmit: false });
-    }
+  onLoad() {
+    this.setData({ statusBarHeight: ome.statusBarHeight() });
   },
 
-  // 手机号变更
-  onPhoneInput(e) {
-    const isPhoneNumber = /^[1][3,4,5,7,8,9][0-9]{9}$/.test(e.detail.value);
-    this.setData({
-      isPhoneNumber,
-      phoneNumber: e.detail.value,
-    });
-    this.changeSubmit();
+  onBack() {
+    wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/my/index' }) });
   },
 
-  // 用户协议选择变更
-  onCheckChange(e) {
-    const { value } = e.detail;
-    this.setData({
-      radioValue: value,
-      isCheck: value === 'agree',
-    });
-    this.changeSubmit();
+  onPhone(e) {
+    this.setData({ phone: e.detail.value });
   },
 
-  onAccountChange(e) {
-    this.setData({ passwordInfo: { ...this.data.passwordInfo, account: e.detail.value } });
-    this.changeSubmit();
+  onPassword(e) {
+    this.setData({ password: e.detail.value });
   },
 
-  onPasswordChange(e) {
-    this.setData({ passwordInfo: { ...this.data.passwordInfo, password: e.detail.value } });
-    this.changeSubmit();
+  onToggleAgree() {
+    this.setData({ agreed: !this.data.agreed });
   },
 
-  // 切换登录方式
-  changeLogin() {
-    this.setData({ isPasswordLogin: !this.data.isPasswordLogin, isSubmit: false });
+  onRegister() {
+    wx.navigateTo({ url: '/pages/register/index' });
   },
 
-  async login() {
-    if (this.data.isPasswordLogin) {
-      const res = await request('/login/postPasswordLogin', 'post', { data: this.data.passwordInfo });
-      if (res.success) {
-        await wx.setStorageSync('access_token', res.data.token);
-        wx.switchTab({
-          url: `/pages/my/index`,
-        });
-      }
-    } else {
-      const res = await request('/login/getSendMessage', 'get');
-      if (res.success) {
-        wx.navigateTo({
-          url: `/pages/loginCode/loginCode?phoneNumber=${this.data.phoneNumber}`,
-        });
-      }
-    }
+  onSubmit() {
+    const phone = String(this.data.phone || '').trim();
+    const password = this.data.password || '';
+    if (!this.data.agreed) return ome.toast('请先同意用户协议');
+    if (!ome.isPhone(phone)) return ome.toast('请输入正确的手机号');
+    if (password.length < 6) return ome.toast('密码至少 6 位');
+    const account = ome.loadAccounts()[phone];
+    if (!account || account.password !== password) return ome.toast('手机号或密码不正确');
+    ome.startSession(phone, account);
+    ome.toast('已登录');
+    wx.switchTab({ url: '/pages/my/index' });
   },
 });

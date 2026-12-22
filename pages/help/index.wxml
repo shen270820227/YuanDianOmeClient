@@ -1,0 +1,80 @@
+<view class="help-page" wx:if="{{view === 'home'}}">
+  <view class="help-history" bindtap="onHistory">
+    <image src="/static/ome/help/icon-history.png" mode="aspectFit" />
+  </view>
+  <view class="help-block">
+    <view class="help-title">服务</view>
+    <view class="help-services">
+      <view class="help-service" data-type="install" bindtap="onTopic">
+        <image src="/static/ome/help/icon-install.png" mode="aspectFit" />
+        <text>安装进度</text>
+      </view>
+      <view class="help-service" data-type="online" bindtap="onTopic">
+        <image src="/static/ome/help/icon-online.png" mode="aspectFit" />
+        <text>在线客服</text>
+      </view>
+      <view class="help-service" data-type="hotline" bindtap="onTopic">
+        <image src="/static/ome/help/icon-hotline.png" mode="aspectFit" />
+        <text>服务热线</text>
+      </view>
+    </view>
+  </view>
+  <view class="help-block">
+    <view class="help-head">
+      <view class="help-title">设备问题</view>
+      <view class="help-more" bindtap="onDevices">更多 ›</view>
+    </view>
+    <view class="help-devices" wx:if="{{devices.length}}">
+      <view class="help-device" wx:for="{{devices}}" wx:key="id" data-name="{{item.name}}" bindtap="onDeviceTopic">
+        <image src="{{item.icon}}" mode="aspectFit" />
+        <text>{{item.name}}</text>
+      </view>
+    </view>
+    <view class="help-empty" wx:else>还没有设备，可在空间页添加</view>
+  </view>
+  <view class="help-block">
+    <view class="help-title">App 问题</view>
+    <view class="help-apps">
+      <view class="help-app" data-type="login" bindtap="onTopic">
+        <image src="/static/ome/help/icon-login.png" mode="aspectFit" />
+        <text>登录注册</text>
+      </view>
+      <view class="help-app" data-type="device" bindtap="onTopic">
+        <image src="/static/ome/help/icon-device.png" mode="aspectFit" />
+        <text>设备管理</text>
+      </view>
+      <view class="help-app" data-type="other" bindtap="onTopic">
+        <image src="/static/ome/help/icon-other.png" mode="aspectFit" />
+        <text>其他功能</text>
+      </view>
+    </view>
+  </view>
+</view>
+
+<view class="help-page" wx:if="{{view === 'topic'}}">
+  <view class="help-panel">
+    <view wx:for="{{paragraphs}}" wx:key="*this">{{item}}</view>
+  </view>
+  <view class="help-btn" wx:if="{{action}}" bindtap="onAction">{{action}}</view>
+</view>
+
+<view class="help-page" wx:if="{{view === 'history'}}">
+  <view class="help-record" wx:for="{{records}}" wx:key="title">
+    <view class="help-record__head">
+      <view class="help-record__title">{{item.title}}</view>
+      <view class="help-record__time">{{item.time}}</view>
+    </view>
+    <view class="help-record__desc">{{item.desc}}</view>
+  </view>
+</view>
+
+<view class="help-page" wx:if="{{view === 'devices'}}">
+  <view class="help-list" wx:if="{{allDevices.length}}">
+    <view class="help-list__row" wx:for="{{allDevices}}" wx:key="id" data-name="{{item.name}}" bindtap="onDeviceTopic">
+      <image src="{{item.icon}}" mode="aspectFit" />
+      <text class="help-list__name">{{item.name}}{{item.room ? ' · ' + item.room : ''}}</text>
+      <text class="help-list__arrow">›</text>
+    </view>
+  </view>
+  <view class="help-empty" wx:else>还没有设备</view>
+</view>

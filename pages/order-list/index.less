@@ -1,0 +1,144 @@
+page {
+  background: #f5f6f8;
+}
+
+.shop-tabs {
+  display: flex;
+  background: #fff;
+}
+
+.shop-tabs__item {
+  flex: 1;
+  height: 88rpx;
+  color: rgba(0, 0, 0, 0.55);
+  font-size: 26rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.shop-tabs__item.is-on {
+  color: #2f6bff;
+  font-weight: 650;
+}
+
+.shop-tabs__item.is-on::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 12rpx;
+  width: 36rpx;
+  height: 6rpx;
+  margin-left: -18rpx;
+  border-radius: 6rpx;
+  background: #2f6bff;
+}
+
+.shop-order {
+  margin: 20rpx 24rpx 0;
+  padding: 24rpx;
+  background: #fff;
+  border-radius: 28rpx;
+}
+
+.shop-order__head,
+.shop-detail__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.shop-order__platform {
+  font-size: 28rpx;
+  font-weight: 650;
+}
+
+.shop-order__status {
+  font-size: 26rpx;
+  color: #e37318;
+}
+
+.shop-goods {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 16rpx 0;
+}
+
+.shop-goods__icon {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 16rpx;
+  background: #f7f8fa;
+}
+
+.shop-goods__meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.shop-goods__name {
+  font-size: 28rpx;
+}
+
+.shop-goods__spec,
+.shop-goods__qty {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: rgba(0, 0, 0, 0.4);
+}
+
+.shop-goods__side {
+  text-align: right;
+}
+
+.shop-goods__price {
+  font-size: 26rpx;
+}
+
+.shop-order__sum {
+  margin-top: 8rpx;
+  text-align: right;
+  font-size: 24rpx;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.shop-order__amount {
+  font-size: 30rpx;
+  color: rgba(0, 0, 0, 0.9);
+  font-weight: 700;
+}
+
+.shop-order__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16rpx;
+  margin-top: 20rpx;
+}
+
+.shop-btn {
+  min-width: 152rpx;
+  height: 60rpx;
+  padding: 0 24rpx;
+  border-radius: 999rpx;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  background: #fff;
+  color: rgba(0, 0, 0, 0.72);
+  font-size: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shop-btn--primary {
+  border-color: #2f6bff;
+  color: #2f6bff;
+}
+
+.shop-empty {
+  margin-top: 160rpx;
+  text-align: center;
+  color: rgba(0, 0, 0, 0.35);
+  font-size: 28rpx;
+}

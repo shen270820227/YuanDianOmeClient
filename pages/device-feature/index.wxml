@@ -1,0 +1,41 @@
+<view class="device-settings">
+  <view class="device-settings__caption">播报</view>
+  <view class="device-settings__group">
+    <view class="device-settings__row" wx:for="{{broadcastOptions}}" wx:key="id" data-id="{{item.id}}" bindtap="onBroadcast">
+      <text class="device-settings__label">{{item.name}}</text>
+      <text class="device-settings__check" wx:if="{{broadcast === item.id}}">✓</text>
+    </view>
+    <view class="device-settings__row">
+      <text class="device-settings__label">夜间静音</text>
+      <view class="switch {{nightMute ? 'is-on' : ''}}" data-key="nightMute" bindtap="onSwitch"></view>
+    </view>
+  </view>
+  <view class="device-settings__caption">提醒</view>
+  <view class="device-settings__group">
+    <view class="device-settings__row">
+      <text class="device-settings__label">忘关门</text>
+      <view class="switch {{alertDoor ? 'is-on' : ''}}" data-key="alertDoor" bindtap="onSwitch"></view>
+    </view>
+    <view class="device-settings__row">
+      <text class="device-settings__label">停电</text>
+      <view class="switch {{alertPower ? 'is-on' : ''}}" data-key="alertPower" bindtap="onSwitch"></view>
+    </view>
+    <view class="device-settings__row">
+      <text class="device-settings__label">异常开门</text>
+      <view class="switch {{alertAbnormal ? 'is-on' : ''}}" data-key="alertAbnormal" bindtap="onSwitch"></view>
+    </view>
+  </view>
+  <view class="device-settings__caption">同意</view>
+  <view class="device-settings__group">
+    <view class="device-settings__row">
+      <text class="device-settings__label">开关门时识别食材</text>
+      <view class="switch {{imageConsent ? 'is-on' : ''}}" data-key="imageConsent" bindtap="onSwitch"></view>
+    </view>
+    <view class="device-settings__row">
+      <text class="device-settings__label">语音上云解析</text>
+      <view class="switch {{voiceConsent ? 'is-on' : ''}}" data-key="voiceConsent" bindtap="onSwitch"></view>
+    </view>
+    <view class="device-settings__note">原始片段识别后即删。不录人脸，也不通报是谁拿的。</view>
+    <view class="device-settings__link" bindtap="onRoommate">{{roommateAck ? '已告知同住人' : '查看同住人告知'}}</view>
+  </view>
+</view>

@@ -47,7 +47,6 @@ Page({
       })
       .catch(() => {
         this.setData({ videoList: [], loading: false });
-        wx.showToast({ title: '视频列表加载失败', icon: 'none' });
       });
   },
 });

@@ -1,0 +1,64 @@
+<view class="msg">
+  <view class="msg-nav" style="padding-top: {{statusBarHeight}}px; padding-right: {{navRightPad}}px; height: {{navBarHeight}}px;">
+    <view class="msg-nav__back" bindtap="onBack">‹</view>
+    <view class="msg-nav__title">消息中心</view>
+    <view class="msg-nav__clear" bindtap="onClear">
+      <image class="msg-nav__clear-icon" src="/static/ome/icon-clear.png" mode="aspectFit" />
+    </view>
+    <view class="msg-nav__spacer"></view>
+  </view>
+  <view class="msg-tabs">
+    <view class="msg-tab {{tab === item.id ? 'is-on' : ''}}" wx:for="{{tabs}}" wx:key="id" data-id="{{item.id}}" bindtap="onTab">
+      {{item.name}}
+      <view class="msg-tab__dot" wx:if="{{item.unread}}"></view>
+    </view>
+  </view>
+  <view class="msg-filter-wrap" wx:if="{{tab === 'device'}}">
+    <view class="msg-filter {{homeOpen ? 'is-open' : ''}}" bindtap="onHomeToggle">
+      <text>{{homeName}}</text>
+      <view class="msg-filter__caret"></view>
+    </view>
+    <view class="msg-drop" wx:if="{{homeOpen}}">
+      <view class="msg-drop__item {{homeId ? '' : 'is-on'}}" data-id="" bindtap="onHomePick">全部家庭</view>
+      <view
+        class="msg-drop__item {{homeId === item.id ? 'is-on' : ''}}"
+        wx:for="{{homes}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="onHomePick"
+      >
+        {{item.name}}
+      </view>
+    </view>
+  </view>
+  <scroll-view scroll-y class="msg-list" enhanced show-scrollbar="{{false}}">
+    <view class="msg-card" wx:for="{{list}}" wx:key="id" data-id="{{item.id}}" bindtap="onOpen">
+      <view class="msg-card__head">
+        <image class="msg-card__icon" wx:if="{{item.type === 'device'}}" src="{{item.icon}}" mode="aspectFit" />
+        <view class="msg-card__main">
+          <view class="msg-card__name">
+            {{item.type === 'device' ? item.deviceName : item.title}}
+            <view class="msg-card__dot" wx:if="{{item.unread}}"></view>
+          </view>
+          <view class="msg-card__meta" wx:if="{{item.type === 'device'}}">{{item.homeName}} | {{item.room}}</view>
+        </view>
+        <text class="msg-card__arrow">›</text>
+      </view>
+      <view class="msg-card__foot">
+        <text>{{item.type === 'device' ? item.title : item.summary || item.title}}</text>
+        <text>{{item.timeText}}</text>
+      </view>
+    </view>
+    <view class="msg-empty" wx:if="{{!list.length}}">暂无消息</view>
+  </scroll-view>
+
+  <view class="msg-confirm" wx:if="{{clearConfirm}}" bindtap="onClearCancel">
+    <view class="msg-confirm__card" catchtap="onStop">
+      <view class="msg-confirm__text">确定把所有未读消息标记为已读？</view>
+      <view class="msg-confirm__actions">
+        <view class="msg-confirm__btn" bindtap="onClearCancel">取消</view>
+        <view class="msg-confirm__btn" bindtap="onClearOk">确定</view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,31 @@
+<view class="auth" style="padding-top: {{statusBarHeight}}px;">
+  <view class="auth__back" bindtap="onBack">‹</view>
+  <view class="auth__brand">
+    <image class="auth__logo" src="/static/ome/logo-ome.jpg" mode="aspectFit" />
+    <text>元点 Ome</text>
+  </view>
+  <view class="auth__title">创建账号</view>
+  <view class="auth__sub">注册后即可使用冰箱识别与账号资料</view>
+  <view class="auth__field">
+    <text>昵称</text>
+    <input maxlength="16" placeholder="请输入昵称" value="{{name}}" bindinput="onName" />
+  </view>
+  <view class="auth__field">
+    <text>手机号</text>
+    <input type="number" maxlength="11" placeholder="请输入手机号" value="{{phone}}" bindinput="onPhone" />
+  </view>
+  <view class="auth__field">
+    <text>密码</text>
+    <input password placeholder="至少 6 位" value="{{password}}" bindinput="onPassword" />
+  </view>
+  <view class="auth__field">
+    <text>确认密码</text>
+    <input password placeholder="请再次输入密码" value="{{confirm}}" bindinput="onConfirm" />
+  </view>
+  <view class="auth__agree" bindtap="onToggleAgree">
+    <view class="auth__check {{agreed ? 'is-on' : ''}}"></view>
+    <text>我已阅读并同意《用户协议》和《隐私政策》</text>
+  </view>
+  <view class="auth__btn" bindtap="onSubmit">注册</view>
+  <view class="auth__switch">已有账号？<text bindtap="onLogin">去登录</text></view>
+</view>

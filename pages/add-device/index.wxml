@@ -1,0 +1,14 @@
+<view class="add-dev">
+  <view class="add-radar {{scanning ? 'is-scanning' : ''}}">
+    <view class="add-radar__ring add-radar__ring--outer"></view>
+    <view class="add-radar__ring"></view>
+    <view class="add-radar__sweep"></view>
+    <view class="add-radar__core"></view>
+  </view>
+  <view class="add-status">{{scanning ? '正在扫描附近设备' : '未发现设备'}}</view>
+  <view class="add-rescan" wx:if="{{!scanning}}" bindtap="onRescan">重新扫描</view>
+  <view class="add-actions">
+    <view class="add-actions__btn" bindtap="onManual">手动添加</view>
+    <view class="add-actions__btn" bindtap="onScan">扫码添加</view>
+  </view>
+</view>

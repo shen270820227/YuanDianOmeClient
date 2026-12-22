@@ -1,22 +1,87 @@
-<view class="device-page">
-  <view class="device-hero">
-    <view class="device-hero__glyph">
-      <view class="device-hero__door"></view>
-      <view class="device-hero__freezer"></view>
-    </view>
-    <view class="device-hero__name">元点 Ome</view>
-    <view class="device-hero__meta">厨房 · {{onlineText}}</view>
+<view class="device-page {{tab === 'device' ? 'device-page--settings' : ''}}">
+  <view class="device-tabs">
+    <view class="device-tabs__item {{tab === 'status' ? 'is-on' : ''}}" data-tab="status" bindtap="onTab">状态</view>
+    <view class="device-tabs__item {{tab === 'device' ? 'is-on' : ''}}" data-tab="device" bindtap="onTab">设备</view>
   </view>
 
-  <view class="group">
-    <view class="row" wx:for="{{rows}}" wx:key="label">
-      <view class="row__label">{{item.label}}</view>
-      <view class="row__value">{{item.value}}</view>
+  <view wx:if="{{tab === 'status'}}">
+    <view class="device-banner">
+      <view>
+        <view class="device-banner__strong">{{online ? '在线' : '离线'}}</view>
+        <view class="device-banner__sub">{{room}}</view>
+      </view>
+      <view class="device-banner__mid">
+        <view class="device-banner__grade">优</view>
+        <view class="device-banner__sub">设备状态</view>
+      </view>
+      <image class="device-banner__icon" src="/static/ome/device-ome.png" mode="aspectFit" />
+    </view>
+    <view class="device-grid">
+      <view class="device-tile" bindtap="onPickModel">
+        <view class="device-tile__title">冰箱选型</view>
+        <view class="device-tile__desc">{{modelName}}</view>
+        <view class="device-tile__icon device-tile__icon--model"></view>
+      </view>
+      <view class="device-tile" bindtap="onCalibrate">
+        <view class="device-tile__title">视角校准</view>
+        <view class="device-tile__desc">检查镜头画面</view>
+        <view class="device-tile__icon device-tile__icon--view"></view>
+      </view>
+      <view class="device-tile" bindtap="onDetect">
+        <view class="device-tile__title">智能检测</view>
+        <view class="device-tile__desc">检查设备状态</view>
+        <view class="device-tile__icon device-tile__icon--detect"></view>
+      </view>
+      <view class="device-tile" bindtap="onNetwork">
+        <view class="device-tile__title">网络状态</view>
+        <view class="device-tile__desc">厨房 2.4G · 良好</view>
+        <view class="device-tile__icon device-tile__icon--wifi"></view>
+      </view>
     </view>
   </view>
 
-  <view class="actions">
-    <view class="action" bindtap="onCalibrate">视角校准</view>
-    <view class="action action--ghost" bindtap="onClean">镜头怎么擦</view>
+  <view class="device-settings" wx:else>
+    <view class="device-settings__group">
+      <view class="device-settings__row" bindtap="onName">
+        <text class="device-settings__label">设备名称</text>
+        <view class="device-settings__right">
+          <text class="device-settings__value">{{name}}</text>
+          <text class="device-settings__arrow">›</text>
+        </view>
+      </view>
+      <view class="device-settings__row" bindtap="onRoom">
+        <text class="device-settings__label">摆放位置</text>
+        <view class="device-settings__right">
+          <text class="device-settings__value">{{room}}</text>
+          <text class="device-settings__arrow">›</text>
+        </view>
+      </view>
+      <view class="device-settings__row" data-type="info" bindtap="onHelp">
+        <text class="device-settings__label">设备信息</text>
+        <text class="device-settings__arrow">›</text>
+      </view>
+      <view class="device-settings__row" bindtap="onUnbind">
+        <text class="device-settings__label">解绑设备</text>
+        <text class="device-settings__arrow">›</text>
+      </view>
+      <view class="device-settings__row" bindtap="onFeature">
+        <text class="device-settings__label">设备设置</text>
+        <text class="device-settings__arrow">›</text>
+      </view>
+    </view>
+    <view class="device-settings__group">
+      <view class="device-settings__row" data-type="legal" bindtap="onHelp">
+        <text class="device-settings__label">法律信息</text>
+        <text class="device-settings__arrow">›</text>
+      </view>
+      <view class="device-settings__row" data-type="faq" bindtap="onHelp">
+        <text class="device-settings__label">常见问题</text>
+        <text class="device-settings__arrow">›</text>
+      </view>
+      <view class="device-settings__row" data-type="feedback" bindtap="onHelp">
+        <text class="device-settings__label">问题与建议</text>
+        <text class="device-settings__arrow">›</text>
+      </view>
+    </view>
   </view>
 </view>

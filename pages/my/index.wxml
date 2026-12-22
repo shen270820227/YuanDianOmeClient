@@ -1,49 +1,64 @@
-<t-toast id="t-toast" />
-
 <view class="my">
-  <image class="nav-bg" src="/static/bg_navbar.png" />
-  <t-navbar title="我的" />
+  <view class="my-nav" style="padding-top: {{statusBarHeight}}px;">
+    <view class="my-nav__bar" style="height: {{navBarHeight}}px; padding-right: {{navRightPad}}px;">
+      <view class="my-nav__title">我的</view>
+    </view>
+  </view>
 
   <view class="my-info">
-    <t-cell-group>
-      <t-cell wx:if="{{isLoad}}" bordered="{{false}}">
-        <t-avatar image="{{personalInfo.image}}" slot="left-icon" size="large" />
-        <view class="my-info__person" slot="description">
-          <view class="name">{{personalInfo.name}}</view>
-          <view class="tags">
-            <t-tag class="tag" variant="light" icon="discount">{{personalInfo.star}}</t-tag>
-            <t-tag class="tag" variant="light" icon="location">{{personalInfo.city}}</t-tag>
-          </view>
-        </view>
-        <t-icon slot="right-icon" name="edit" size="40rpx" color="#000000e6" bindtap="onNavigateTo" />
-      </t-cell>
-      <t-cell
-        wx:if="{{!isLoad}}"
-        title="请先登录/注册"
-        bordered="{{false}}"
-        t-class-title="cell-class-title"
-        t-class-center="cell-class-center"
-        bindtap="onLogin"
-      >
-        <t-avatar slot="left-icon" icon="user" size="128rpx" />
-      </t-cell>
-    </t-cell-group>
+    <view class="my-user" wx:if="{{loggedIn}}" bindtap="onAccount">
+      <view class="my-avatar {{image ? 'has-image' : ''}}">
+        <image wx:if="{{image}}" src="{{image}}" mode="aspectFill" />
+      </view>
+      <view class="my-user__meta">
+        <view class="my-name">{{displayName}}</view>
+        <view class="my-phone" wx:if="{{phoneText}}">{{phoneText}}</view>
+      </view>
+    </view>
+    <view class="my-user" wx:else bindtap="onLogin">
+      <view class="my-avatar"></view>
+      <view class="my-user__meta">
+        <view class="my-name">请先登录/注册</view>
+      </view>
+    </view>
   </view>
 
   <view class="my-setting">
-    <t-cell-group theme="card">
-      <t-cell
-        wx:for="{{settingList}}"
-        wx:for-item="item"
-        wx:key="type"
-        title="{{item.name}}"
-        url="{{item.url}}"
-        leftIcon="{{item.icon}}"
-        hover
-        arrow
-        data-data="{{item}}"
-        bindclick="onEleClick"
-      />
-    </t-cell-group>
+    <view class="cell" bindtap="onSubscription">
+      <view class="cell__main">
+        <image class="cell__icon" src="/static/ome/icon-sub.png" mode="aspectFit" />
+        <text>订阅</text>
+      </view>
+      <text class="cell__arrow">›</text>
+    </view>
   </view>
+
+  <view class="my-order">
+    <view class="cell" bindtap="onOrders">
+      <view class="cell__main">
+        <image class="cell__icon" src="/static/ome/icon-order.png" mode="aspectFit" />
+        <text>我的订单</text>
+      </view>
+      <text class="cell__arrow">›</text>
+    </view>
+  </view>
+
+  <view class="my-group">
+    <view class="cell" bindtap="onSettings">
+      <view class="cell__main">
+        <image class="cell__icon" src="/static/ome/icon-setting.png" mode="aspectFit" />
+        <text>设置</text>
+      </view>
+      <text class="cell__arrow">›</text>
+    </view>
+    <view class="cell" bindtap="onHelp">
+      <view class="cell__main">
+        <image class="cell__icon" src="/static/ome/icon-service.png" mode="aspectFit" />
+        <text>帮助与服务</text>
+      </view>
+      <text class="cell__arrow">›</text>
+    </view>
+  </view>
+
+  <view class="my-logout" wx:if="{{loggedIn}}" bindtap="onLogoutAsk">退出账号</view>
 </view>

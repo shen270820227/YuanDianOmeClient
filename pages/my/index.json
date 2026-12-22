@@ -1,12 +1,3 @@
 {
-  "navigationStyle": "custom",
-  "usingComponents": {
-    "t-cell": "tdesign-miniprogram/cell/cell",
-    "t-cell-group": "tdesign-miniprogram/cell-group/cell-group",
-    "t-avatar": "tdesign-miniprogram/avatar/avatar",
-    "t-icon": "tdesign-miniprogram/icon/icon",
-    "t-navbar": "tdesign-miniprogram/navbar/navbar",
-    "t-tag": "tdesign-miniprogram/tag/tag",
-    "t-toast": "tdesign-miniprogram/toast/toast"
-  }
+  "navigationStyle": "custom"
 }

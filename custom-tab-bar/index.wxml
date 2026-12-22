@@ -1,5 +1,12 @@
-<t-tab-bar value="{{ value }}" theme="tag" split="{{ false }}" bind:change="handleChange">
-  <t-tab-bar-item icon="home" value="home">首页</t-tab-bar-item>
-  <t-tab-bar-item icon="view-module" value="space">空间</t-tab-bar-item>
-  <t-tab-bar-item icon="user" value="my">我</t-tab-bar-item>
-</t-tab-bar>
+<view class="tabbar">
+  <view
+    wx:for="{{list}}"
+    wx:key="value"
+    class="tabbar__item {{value === item.value ? 'is-on' : ''}}"
+    data-value="{{item.value}}"
+    bindtap="onTap"
+  >
+    <image class="tabbar__icon" src="{{value === item.value ? item.iconOn : item.icon}}" mode="aspectFit" />
+    <text class="tabbar__label">{{item.label}}</text>
+  </view>
+</view>

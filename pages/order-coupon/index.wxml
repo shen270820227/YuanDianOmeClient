@@ -1,0 +1,11 @@
+<view class="sub-page">
+  <view class="coupon {{item.status !== 'unused' ? 'is-off' : ''}}" wx:for="{{list}}" wx:key="id" data-status="{{item.status}}" bindtap="onUse">
+    <view class="coupon__amount"><text>¥</text>{{item.amount}}</view>
+    <view class="coupon__meta">
+      <view class="coupon__title">{{item.title}}</view>
+      <view class="coupon__desc">{{item.threshold ? '满' + item.threshold + '可用' : '无门槛'}} · {{item.platform}}</view>
+      <view class="coupon__expire">有效期至 {{item.expire}}</view>
+    </view>
+    <view class="coupon__action">{{item.status === 'unused' ? '去使用' : '已失效'}}</view>
+  </view>
+</view>

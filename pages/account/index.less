@@ -1,0 +1,258 @@
+page {
+  background: #f3f4f6;
+}
+
+.account {
+  padding: 16rpx 32rpx 48rpx;
+}
+
+.account-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 36rpx 24rpx 44rpx;
+}
+
+.account-avatar,
+.pinfo-avatar {
+  width: 144rpx;
+  height: 144rpx;
+  border-radius: 50%;
+  background: #e8eaed;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.account-avatar::before,
+.pinfo-avatar::before {
+  content: '';
+  position: absolute;
+  left: 46rpx;
+  top: 28rpx;
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 50%;
+  background: #c5c9d1;
+}
+
+.account-avatar::after,
+.pinfo-avatar::after {
+  content: '';
+  position: absolute;
+  left: 24rpx;
+  bottom: -10rpx;
+  width: 96rpx;
+  height: 60rpx;
+  border-radius: 48rpx 48rpx 0 0;
+  background: #c5c9d1;
+}
+
+.account-avatar.has-image::before,
+.account-avatar.has-image::after,
+.pinfo-avatar.has-image::before,
+.pinfo-avatar.has-image::after {
+  display: none;
+}
+
+.account-avatar image,
+.pinfo-avatar image {
+  width: 100%;
+  height: 100%;
+}
+
+.account-hero__name {
+  margin-top: 24rpx;
+  font-size: 44rpx;
+  font-weight: 700;
+}
+
+.account-hero__id {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: rgba(0, 0, 0, 0.4);
+}
+
+.account-group {
+  margin-top: 24rpx;
+  background: #fff;
+  border-radius: 28rpx;
+  overflow: hidden;
+}
+
+.account-cell {
+  min-height: 108rpx;
+  padding: 0 28rpx;
+  border-top: 1px solid rgba(0, 0, 0, 0.04);
+  background: #fff;
+  display: flex;
+  align-items: center;
+}
+
+.account-cell:first-child {
+  border-top: 0;
+}
+
+.account-cell__icon {
+  width: 40rpx;
+  height: 40rpx;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.account-cell__title {
+  flex: 1;
+  font-size: 30rpx;
+}
+
+.account-cell__value {
+  margin-right: 8rpx;
+  font-size: 26rpx;
+  color: rgba(0, 0, 0, 0.35);
+}
+
+.account-cell__arrow,
+.pinfo-row__arrow {
+  color: rgba(0, 0, 0, 0.28);
+  font-size: 36rpx;
+}
+
+.account-logout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 96rpx auto 0;
+  width: 360rpx;
+  height: 80rpx;
+  border-radius: 999rpx;
+  background: #eceef2;
+  color: #e34d59;
+  font-size: 30rpx;
+}
+
+.pinfo {
+  padding: 16rpx 24rpx 0;
+}
+
+.pinfo-group {
+  margin-top: 24rpx;
+  overflow: hidden;
+  border-radius: 24rpx;
+  background: #fff;
+}
+
+.pinfo-row {
+  min-height: 112rpx;
+  padding: 0 32rpx;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+  background: #fff;
+  display: flex;
+  align-items: center;
+}
+
+.pinfo-row--last,
+.pinfo-group .pinfo-row:last-child {
+  border-bottom: 0;
+}
+
+.pinfo-row__label {
+  flex: 1;
+  font-size: 30rpx;
+}
+
+.pinfo-avatar {
+  width: 80rpx;
+  height: 80rpx;
+  margin-right: 16rpx;
+}
+
+.pinfo-avatar::before {
+  left: 26rpx;
+  top: 16rpx;
+  width: 28rpx;
+  height: 28rpx;
+}
+
+.pinfo-avatar::after {
+  left: 14rpx;
+  bottom: -6rpx;
+  width: 52rpx;
+  height: 32rpx;
+}
+
+.pinfo-row__value {
+  font-size: 28rpx;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.pinfo-row__value.is-empty {
+  color: rgba(0, 0, 0, 0.28);
+}
+
+.simple-page {
+  padding: 24rpx 24rpx 0;
+}
+
+.simple-hero {
+  margin: 0 0 24rpx;
+  padding: 36rpx 28rpx;
+  background: #fff;
+  border-radius: 28rpx;
+}
+
+.simple-hero__title {
+  font-size: 34rpx;
+  font-weight: 700;
+}
+
+.simple-hero__desc {
+  margin-top: 12rpx;
+  font-size: 26rpx;
+  line-height: 1.5;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.simple-group {
+  overflow: hidden;
+  border-radius: 24rpx;
+  background: #fff;
+}
+
+.simple-row {
+  min-height: 108rpx;
+  padding: 0 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+  font-size: 30rpx;
+}
+
+.simple-row text:last-child {
+  color: rgba(0, 0, 0, 0.4);
+  font-size: 28rpx;
+}
+
+.simple-note {
+  margin: 24rpx 8rpx 0;
+  font-size: 24rpx;
+  color: rgba(0, 0, 0, 0.35);
+  line-height: 1.5;
+}
+
+.simple-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 40rpx 0 0;
+  width: 100%;
+  height: 88rpx;
+  border-radius: 999rpx;
+  background: #2f6bff;
+  color: #fff;
+  font-size: 30rpx;
+  font-weight: 600;
+}

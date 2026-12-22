@@ -1,0 +1,39 @@
+<view class="order-list-page">
+  <view class="shop-tabs">
+    <view
+      class="shop-tabs__item {{tab === item.id ? 'is-on' : ''}}"
+      wx:for="{{tabs}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="onTab"
+    >
+      {{item.name}}
+    </view>
+  </view>
+  <view class="shop-order" wx:for="{{list}}" wx:key="id" data-id="{{item.id}}" bindtap="onOpen">
+    <view class="shop-order__head">
+      <view class="shop-order__platform">{{item.platform}}</view>
+      <view class="shop-order__status">{{item.statusText}}</view>
+    </view>
+    <view class="shop-goods" wx:for="{{item.items}}" wx:key="name" wx:for-item="goods">
+      <image class="shop-goods__icon" src="{{goods.icon}}" mode="aspectFit" />
+      <view class="shop-goods__meta">
+        <view class="shop-goods__name">{{goods.name}}</view>
+        <view class="shop-goods__spec">{{goods.spec}}</view>
+      </view>
+      <view class="shop-goods__side">
+        <view class="shop-goods__price">¥{{goods.priceText}}</view>
+        <view class="shop-goods__qty">x{{goods.qty}}</view>
+      </view>
+    </view>
+    <view class="shop-order__sum">共{{item.count}}件  实付 <text class="shop-order__amount">¥{{item.amountText}}</text></view>
+    <view class="shop-order__actions" catchtap="onStop">
+      <view class="shop-btn" wx:if="{{item.status === 'unpaid' || item.status === 'shipping'}}" data-id="{{item.id}}" catchtap="onCancel">取消订单</view>
+      <view class="shop-btn shop-btn--primary" wx:if="{{item.status === 'unpaid'}}" data-id="{{item.id}}" catchtap="onPay">立即付款</view>
+      <view class="shop-btn" wx:if="{{item.status === 'receiving'}}" data-id="{{item.id}}" catchtap="onLogistics">查看物流</view>
+      <view class="shop-btn shop-btn--primary" wx:if="{{item.status === 'receiving'}}" data-id="{{item.id}}" catchtap="onConfirm">确认收货</view>
+      <view class="shop-btn shop-btn--primary" wx:if="{{item.status === 'done'}}" data-id="{{item.id}}" catchtap="onRebuy">再次购买</view>
+    </view>
+  </view>
+  <view class="shop-empty" wx:if="{{!list.length}}">暂无相关订单</view>
+</view>

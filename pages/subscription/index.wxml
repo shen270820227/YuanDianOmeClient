@@ -4,7 +4,6 @@
     <view class="plan__price">已含在设备里</view>
     <view class="plan__next">次年 89.9 元/年，到期前再提醒续费</view>
   </view>
-
   <view class="group">
     <view class="group__title">本月用量</view>
     <view class="quota" wx:for="{{quotas}}" wx:key="name">

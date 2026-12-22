@@ -1,120 +1,209 @@
-<wxs src="./rotate.wxs" module="rot" />
-
 <view class="home-page">
-  <view class="home-page__header" style="padding-top: {{statusBarHeight}}px;">
-    <scroll-view scroll-x class="home-tabs" enhanced show-scrollbar="{{false}}">
-      <view class="home-tabs__inner">
-        <view
-          wx:for="{{tabs}}"
-          wx:key="value"
-          class="home-tabs__item {{activeTab === item.value ? 'home-tabs__item--active' : ''}}"
-          data-value="{{item.value}}"
-          bindtap="onTabChange"
-        >
-          {{item.label}}
+  <view class="asset-keep" hidden>
+    <image src="/static/ome/food-milk.png" />
+    <image src="/static/ome/food-sauce.png" />
+    <image src="/static/ome/food-egg.png" />
+    <image src="/static/ome/food-yogurt.png" />
+    <image src="/static/ome/food-leftover.png" />
+    <image src="/static/ome/food-lettuce.png" />
+    <image src="/static/ome/food-apple.png" />
+    <image src="/static/ome/status-ok.png" />
+    <image src="/static/ome/status-soon.png" />
+    <image src="/static/ome/status-pending.png" />
+    <image src="/static/ome/fridge-white.jpg" />
+    <image src="/static/ome/fridge-steel.png" />
+    <image src="/static/ome/fridge-french.jpg" />
+  </view>
+  <view class="home-page__header" style="padding-top: {{statusBarHeight}}px; padding-right: {{navRightPad}}px;">
+    <view class="home-head">
+      <scroll-view scroll-x class="home-tabs" enhanced show-scrollbar="{{false}}">
+        <view class="home-tabs__inner">
+          <view
+            wx:for="{{tabs}}"
+            wx:key="value"
+            class="home-tabs__item {{activeTab === item.value ? 'home-tabs__item--active' : ''}}"
+            data-value="{{item.value}}"
+            bindtap="onTabChange"
+          >
+            {{item.label}}
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <view class="alert-row" wx:if="{{activeTab === 'mine'}}">
+    <view class="alert alert--pending" wx:if="{{pendingCount}}" bindtap="onPendingTap">
+      <view class="alert__dot"></view>
+      待确认 <text class="alert__num">{{pendingCount}}</text>
+    </view>
+    <view class="alert alert--warn">
+      <view class="alert__dot"></view>
+      临期 <text class="alert__num">{{riskCount}}</text>
+    </view>
+  </view>
+
+  <view class="stage">
+    <view class="fridge-board" wx:if="{{activeTab === 'mine'}}" id="fridge-board">
+      <view
+        class="leader {{item.pending ? 'leader--pending' : ''}}"
+        wx:for="{{leaders}}"
+        wx:key="id"
+        style="left: {{item.x}}px; top: {{item.y}}px; width: {{item.w}}px; transform: rotate({{item.deg}}deg);"
+      ></view>
+
+      <view
+        wx:for="{{items}}"
+        wx:key="id"
+        class="callout callout--{{item.riskClass}} {{selectedId === item.id ? 'is-on' : ''}} {{draggingId === item.id ? 'is-drag' : ''}}"
+        style="left: {{item.calloutX}}%; top: {{item.calloutY}}%;"
+        data-id="{{item.id}}"
+        catchtouchstart="onCalloutStart"
+        catchtouchmove="onCalloutMove"
+        catchtouchend="onCalloutEnd"
+        catchtap="onFoodTap"
+      >
+        <text class="callout__name">{{item.name}}</text>
+        <image class="callout__status" src="{{item.statusIcon}}" mode="aspectFit" />
+      </view>
+
+      <view class="cartoon-fridge" id="cartoon-fridge">
+        <image class="cartoon-fridge__pic" src="{{fridgeImage}}" mode="widthFix" bindload="onFridgeLoad" />
+        <image
+          wx:for="{{items}}"
+          wx:key="id"
+          class="food-pic {{item.pending ? 'food-pic--pending' : ''}}"
+          src="{{item.icon}}"
+          mode="aspectFit"
+          style="left: {{item.x}}%; top: {{item.y}}%;"
+          data-id="{{item.id}}"
+          bindtap="onFoodTap"
+        />
+        <view class="cartoon-freezer" bindtap="onFreezerTap"></view>
+      </view>
+    </view>
+    <view class="reset" wx:if="{{activeTab === 'mine' && !itemCount}}" bindtap="onReset">放回示例物品</view>
+  </view>
+
+  <view class="home-foot" wx:if="{{activeTab === 'mine'}}">
+    <view class="alert alert--count" bindtap="onOverview">
+      冷藏 <text class="alert__num">{{itemCount}}</text>
+    </view>
+  </view>
+
+  <view class="overview-mask" wx:if="{{pendingOpen}}" bindtap="onClosePending"></view>
+  <view class="pending-sheet" wx:if="{{pendingOpen}}">
+    <view class="pending-sheet__close" bindtap="onClosePending">×</view>
+    <view class="pending-sheet__title">有{{pendingCount}}件需要您确认的</view>
+    <scroll-view scroll-y class="pending-sheet__list" enhanced show-scrollbar="{{false}}">
+      <view class="pending-group" wx:for="{{pendingGroups}}" wx:key="placedTime" wx:for-item="group">
+        <view class="pending-group__time">{{group.placedTime}} 放入</view>
+        <view class="pending-block" wx:for="{{group.items}}" wx:key="id" wx:for-item="food">
+          <view class="pending-card">
+            <view class="pending-card__head">
+              <image class="pending-card__icon" src="{{food.icon}}" mode="aspectFit" />
+              <view class="pending-card__meta">
+                <view class="pending-card__name">{{food.name}}</view>
+                <view class="pending-card__info">{{food.zoneName}} · {{food.portion}}</view>
+              </view>
+            </view>
+            <view class="pending-card__label">可能是</view>
+            <view class="pending-card__choices">
+              <view
+                class="pending-choice {{choice.on ? 'is-on' : ''}}"
+                wx:for="{{food.candidates}}"
+                wx:key="name"
+                wx:for-item="choice"
+                data-id="{{food.id}}"
+                data-name="{{choice.name}}"
+                bindtap="onPendingChoice"
+              >
+                <image class="pending-choice__icon" src="{{choice.icon}}" mode="aspectFit" />
+                <text>{{choice.name}}</text>
+              </view>
+            </view>
+          </view>
+          <view class="pending-card__btn" data-id="{{food.id}}" bindtap="onPendingConfirm">确认</view>
         </view>
       </view>
     </scroll-view>
   </view>
 
-  <view class="alert-row" wx:if="{{activeTab === 'mine'}}">
-    <view class="alert" bindtap="onPendingTap">待确认 {{pendingCount}}</view>
-    <view class="alert alert--warn">临期 {{riskCount}}</view>
-    <view class="alert">冷藏门开着</view>
+  <view class="overview-mask" wx:if="{{overviewOpen}}" bindtap="onCloseOverview"></view>
+  <view class="overview" wx:if="{{overviewOpen}}">
+    <view class="overview__close" bindtap="onCloseOverview">×</view>
+    <view class="overview__title">食材总览</view>
+    <view class="overview__sub">冷藏 <text class="overview__num">{{itemCount}}</text></view>
+    <scroll-view scroll-y class="overview__list" enhanced show-scrollbar="{{false}}">
+      <view
+        class="overview__item {{item.pending ? 'overview__item--pending' : ''}}"
+        wx:for="{{items}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="onOverviewItem"
+      >
+        <image class="overview__icon" src="{{item.icon}}" mode="aspectFit" />
+        <view class="overview__meta">
+          <view class="overview__name-row">
+            <view class="overview__name">{{item.name}}</view>
+            <image class="overview__status" src="{{item.statusIcon}}" mode="aspectFit" />
+          </view>
+          <view class="overview__info">{{item.zoneName}} · {{item.portion}} · {{item.placedTime}}</view>
+        </view>
+        <text class="overview__arrow">›</text>
+      </view>
+      <view class="overview__empty" wx:if="{{!items.length}}">暂无食材</view>
+    </scroll-view>
   </view>
 
-  <view
-    class="stage"
-    bindtouchstart="{{rot.start}}"
-    catchtouchmove="{{rot.move}}"
-  >
-    <view class="stage__wall"></view>
-    <view class="stage__floor"></view>
-    <view class="stage__world">
-      <view class="rig">
-        <view class="shell shell--back"></view>
-        <view class="shell shell--left"></view>
-        <view class="shell shell--right"></view>
-        <view class="shell shell--top"></view>
-        <view class="shell shell--bottom"></view>
-
-        <view class="cavity">
-          <view class="cavity__back"></view>
-          <view class="cavity__left"></view>
-          <view class="cavity__right"></view>
-          <view class="cavity__top"></view>
-          <view class="cavity__floor"></view>
-          <view class="lamp"></view>
-          <view class="board board--top"><view class="board__top"></view></view>
-          <view class="board board--mid"><view class="board__top"></view></view>
-          <view class="crisper">
-            <view class="crisper__front"></view>
-          </view>
-
-          <template wx:for="{{cavityFoods}}" wx:key="id" is="food3d" data="{{item, selectedId}}" />
+  <view class="panel-mask" wx:if="{{selected}}" bindtap="onClosePanel"></view>
+  <view class="panel" wx:if="{{selected}}">
+    <view class="panel__close" bindtap="onClosePanel">×</view>
+    <view class="panel__hero">
+      <image class="panel__food" src="{{selected.icon}}" mode="aspectFit" />
+      <view class="panel__meta">
+        <view class="panel__title-row">
+          <input
+            class="panel__title-input"
+            value="{{selected.name}}"
+            maxlength="12"
+            bindblur="onNameBlur"
+            bindconfirm="onNameBlur"
+          />
+          <image class="panel__status" src="{{selected.statusIcon}}" mode="aspectFit" />
         </view>
-
-        <view class="bezel bezel--top"></view>
-        <view class="bezel bezel--left"></view>
-        <view class="bezel bezel--right"></view>
-
-        <view class="door-hinge">
-          <view class="door">
-            <view class="door__outer">
-              <view class="door__handle"></view>
-            </view>
-            <view class="door__edge"></view>
-            <view class="door__inner">
-              <view class="bin"></view>
-              <view class="bin bin--low"></view>
-              <template wx:for="{{doorFoods}}" wx:key="id" is="food3d" data="{{item, selectedId}}" />
-            </view>
-          </view>
-        </view>
-
-        <view class="freezer" bindtap="onFreezerTap">
-          <view class="freezer__top"></view>
-          <view class="freezer__front">
-            <view class="freezer__handle"></view>
-          </view>
-        </view>
+        <view class="panel__sub">{{selected.statusText}}</view>
       </view>
     </view>
-    <view class="stage__hint">按住拖动，绕着看冰箱</view>
-    <view class="reset" wx:if="{{activeTab === 'mine' && !itemCount}}" bindtap="onReset">放回示例物品</view>
+    <view class="panel__info">
+      <view class="panel__info-item">
+        <view class="panel__info-label">放入时间</view>
+        <view class="panel__info-value">{{selected.placedTime}}</view>
+      </view>
+      <view class="panel__info-item" bindtap="onPickPortion">
+        <view class="panel__info-label">分量</view>
+        <view class="panel__info-pick">{{selected.portion}}</view>
+      </view>
+      <view class="panel__info-item" bindtap="onPickZone">
+        <view class="panel__info-label">位置</view>
+        <view class="panel__info-pick">{{selected.zoneName}}</view>
+      </view>
+    </view>
   </view>
 
-  <view class="panel" wx:if="{{activeTab === 'mine' && selected}}">
-    <view class="panel__title">{{selected.name}}</view>
-    <view class="panel__sub">{{selected.placedText}} · {{selected.portion}}{{selected.pending ? ' · 待确认' : ''}}</view>
-    <view class="panel__actions">
-      <view class="panel__btn panel__btn--primary" bindtap="onConfirm">确认</view>
-      <view class="panel__btn" data-field="name" bindtap="onEditText">改名称</view>
-      <view class="panel__btn" data-field="portion" bindtap="onEditText">改分量</view>
-      <view class="panel__btn" bindtap="onMove">改位置</view>
-      <view class="panel__btn" bindtap="onFinish">吃完</view>
-      <view class="panel__btn" bindtap="onThrow">扔掉</view>
-      <view class="panel__btn" bindtap="onPhoto">拍照补录</view>
+  <view class="picker" wx:if="{{pickerOpen}}">
+    <view class="picker__mask" bindtap="onPickerCancel"></view>
+    <view class="picker__panel">
+      <view class="picker__bar">
+        <view class="picker__btn" bindtap="onPickerCancel">取消</view>
+        <view class="picker__title">{{pickerTitle}}</view>
+        <view class="picker__btn picker__btn--ok" bindtap="onPickerOk">确定</view>
+      </view>
+      <picker-view class="picker__wheels" value="{{pickerValue}}" bindchange="onPickerChange" indicator-style="height: 40px;">
+        <picker-view-column wx:for="{{pickerColumns}}" wx:for-item="col" wx:for-index="colIndex" wx:key="colIndex">
+          <view class="picker__item" wx:for="{{col}}" wx:key="*this">{{item}}</view>
+        </picker-view-column>
+      </picker-view>
     </view>
   </view>
 </view>
-
-<template name="food3d">
-  <view
-    class="piece piece--{{item.kind}} {{selectedId === item.id ? 'is-on' : ''}}"
-    style="transform: translate3d({{item.x}}px, {{item.y}}px, {{item.z}}px);"
-    data-id="{{item.id}}"
-    catchtap="onFoodTap"
-  >
-    <view class="piece__body">
-      <view class="piece__front"></view>
-      <view class="piece__side"></view>
-      <view class="piece__top"></view>
-    </view>
-    <view class="piece__label">
-      <text class="piece__time">{{item.placedText}}</text>
-      <text class="piece__risk piece__risk--{{item.riskClass}}">{{item.riskMark}}</text>
-      <text class="piece__portion">{{item.portion}}</text>
-    </view>
-  </view>
-</template>

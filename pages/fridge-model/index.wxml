@@ -1,0 +1,29 @@
+<view class="sub-page">
+  <view class="model-hero">
+    <image class="model-hero__pic" src="{{image}}" mode="aspectFit" />
+    <view class="model-hero__name">{{modelName}}</view>
+    <view class="model-hero__picked">
+      <text class="model-hero__tag">已选</text>
+      <text class="model-hero__value">{{selectedText}}</text>
+    </view>
+  </view>
+  <view class="model-specs">
+    <view class="spec" wx:for="{{groups}}" wx:key="key">
+      <view class="spec__label">{{item.label}}</view>
+      <view class="spec__options">
+        <view
+          class="spec__chip {{option.on ? 'is-on' : ''}} {{option.disabled ? 'is-off' : ''}}"
+          wx:for="{{item.options}}"
+          wx:key="value"
+          wx:for-item="option"
+          data-key="{{item.key}}"
+          data-value="{{option.value}}"
+          bindtap="onPick"
+        >
+          {{option.value}}
+        </view>
+      </view>
+    </view>
+  </view>
+  <view class="model-confirm" bindtap="onConfirm">确认选型</view>
+</view>
