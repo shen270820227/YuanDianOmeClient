@@ -79,6 +79,7 @@ Page({
     pendingCount: 0,
     riskCount: 0,
     itemCount: 0,
+    hasFridge: false,
     selectedId: '',
     selected: null,
     fridgeImage: '/static/ome/fridge-white.jpg',
@@ -125,6 +126,7 @@ Page({
         pendingCount: view.pendingCount,
         riskCount: view.riskCount,
         itemCount: view.itemCount,
+        hasFridge: !!ome.homeFridge(),
         selectedId: view.selected ? view.selected.id : '',
         selected: this.data.pendingOpen || this.data.overviewOpen ? null : view.selected,
         fridgeImage: view.fridgeImage,
@@ -136,7 +138,7 @@ Page({
   },
 
   maybePromptPending() {
-    if (this.data.activeTab !== 'mine' || ome.getPendingPrompted() || this.data.pendingOpen) return;
+    if (this.data.activeTab !== 'mine' || !ome.homeFridge() || ome.getPendingPrompted() || this.data.pendingOpen) return;
     if (!ome.loadItems().some((item) => item.pending)) return;
     ome.setPendingPrompted(true);
     this.openPendingSheet();
@@ -156,7 +158,7 @@ Page({
   },
 
   layoutBoard() {
-    if (this.data.activeTab !== 'mine' || !this.data.items.length) {
+    if (this.data.activeTab !== 'mine' || !this.data.hasFridge || !this.data.items.length) {
       this.setData({ leaders: [] });
       return;
     }
@@ -414,13 +416,5 @@ Page({
 
   onFreezerTap() {
     ome.toast('冷冻区目前只保留外形');
-  },
-
-  onReset() {
-    ome.resetItems();
-    this.setData({ selectedId: '', pendingOpen: false, pendingChoice: {} }, () => {
-      this.refresh('');
-      this.maybePromptPending();
-    });
   },
 });

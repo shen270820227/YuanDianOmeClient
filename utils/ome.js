@@ -1,18 +1,16 @@
-const ITEM_KEY = 'ome_fridge_items_v2';
-const CALLOUT_POS_KEY = 'ome_callout_pos_v2';
+const ITEM_KEY = 'ome_fridge_items_v3';
+const CALLOUT_POS_KEY = 'ome_callout_pos_v3';
 const SETTING_KEY = 'ome_feature_settings_v1';
 const USER_SETTING_KEY = 'ome_user_settings_v1';
 const HOME_KEY = 'ome_homes_v1';
-const DEVICE_KEY = 'ome_devices_v1';
-const USER_KEY = 'ome_user_v1';
-const ACCOUNT_KEY = 'ome_accounts_v1';
-const MESSAGE_KEY = 'ome_messages_v1';
-const ORDER_KEY = 'ome_orders_v1';
-const ADDRESS_KEY = 'ome_order_addresses_v1';
-const COUPON_KEY = 'ome_order_coupons_v1';
+const DEVICE_KEY = 'ome_devices_v2';
+const USER_KEY = 'ome_user_v2';
+const ACCOUNT_KEY = 'ome_accounts_v2';
+const MESSAGE_KEY = 'ome_messages_v2';
+const ORDER_KEY = 'ome_orders_v2';
+const ADDRESS_KEY = 'ome_order_addresses_v2';
+const COUPON_KEY = 'ome_order_coupons_v2';
 const ORDER_NOTICE_KEY = 'ome_order_notice_v1';
-const DEFAULT_PHONE = '13800138000';
-const DEFAULT_PASSWORD = '123456';
 const ASSET = '/static/ome';
 
 const ZONES = [
@@ -87,68 +85,23 @@ const LANGUAGE_OPTIONS = [
   { id: 'zh-CN', name: '简体中文' },
   { id: 'en', name: 'English' },
 ];
-const DEFAULT_DEVICES = [
-  {
-    id: 'ome-fridge',
-    name: '元点 Ome',
-    online: true,
-    room: '厨房',
-    homeId: 'mine',
-    homeName: '我家',
-    kind: 'ome',
-    modelId: 'white',
-    homeDisplay: true,
-    icon: `${ASSET}/device-ome.png`,
-  },
-];
 const REMOVED_DEVICE_IDS = ['router-q2s', 'camera-living'];
 const DEFAULT_USER = {
-  loggedIn: true,
+  loggedIn: false,
   name: '',
   image: '',
   gender: '',
   birth: '',
-  accountNo: 'YD10001',
+  accountNo: '',
   realnameVerified: false,
   childAccount: false,
-  region: '广东省 深圳市',
+  region: '',
   introduction: '',
   photos: [],
-  city: '深圳',
-  star: '家庭成员',
-  phone: DEFAULT_PHONE,
+  city: '',
+  star: '',
+  phone: '',
 };
-const DEFAULT_MESSAGES = [
-  {
-    id: 'msg-device-1',
-    type: 'device',
-    deviceId: 'ome-fridge',
-    deviceName: '元点 Ome',
-    homeId: 'mine',
-    homeName: '我家',
-    room: '厨房',
-    title: '新设备接入',
-    timeText: '昨天 22:05',
-    unread: true,
-    icon: `${ASSET}/device-ome.png`,
-  },
-  {
-    id: 'msg-platform-1',
-    type: 'platform',
-    title: '欢迎使用元点 Ome',
-    summary: '登录后可查看冰箱食材与家庭设备',
-    timeText: '昨天 18:20',
-    unread: false,
-  },
-  {
-    id: 'msg-assistant-1',
-    type: 'assistant',
-    title: '食材周报已生成',
-    summary: '本周冷藏 7 件，其中临期 4 件',
-    timeText: '今天 08:00',
-    unread: false,
-  },
-];
 const ORDER_STATUS = {
   unpaid: '待付款',
   shipping: '待发货',
@@ -156,68 +109,6 @@ const ORDER_STATUS = {
   done: '已完成',
   cancelled: '已取消',
 };
-const DEFAULT_ORDERS = [
-  {
-    id: 'jd-10021',
-    platform: '京东到家',
-    status: 'receiving',
-    createdAt: '12-21 18:26',
-    freight: 0,
-    items: [
-      { name: '鲜牛奶', spec: '950ml', qty: 1, price: 12.9, icon: `${ASSET}/food-milk.png` },
-      { name: '土鸡蛋', spec: '10枚', qty: 1, price: 15.8, icon: `${ASSET}/food-egg.png` },
-      { name: '红富士苹果', spec: '约500g', qty: 2, price: 6.9, icon: `${ASSET}/food-apple.png` },
-    ],
-  },
-  {
-    id: 'dd-20881',
-    platform: '叮咚买菜',
-    status: 'shipping',
-    createdAt: '12-22 09:14',
-    freight: 0,
-    items: [
-      { name: '奶油生菜', spec: '约300g', qty: 1, price: 4.5, icon: `${ASSET}/food-lettuce.png` },
-      { name: '原味酸奶', spec: '135g*3', qty: 1, price: 11.9, icon: `${ASSET}/food-yogurt.png` },
-    ],
-  },
-  {
-    id: 'hm-33012',
-    platform: '盒马',
-    status: 'unpaid',
-    createdAt: '12-22 11:02',
-    freight: 3,
-    items: [
-      { name: '沙拉酱', spec: '200g', qty: 1, price: 9.9, icon: `${ASSET}/food-sauce.png` },
-      { name: '鲜牛奶', spec: '950ml', qty: 2, price: 12.9, icon: `${ASSET}/food-milk.png` },
-    ],
-  },
-  {
-    id: 'mt-44109',
-    platform: '美团买菜',
-    status: 'done',
-    createdAt: '12-18 19:40',
-    freight: 0,
-    items: [
-      { name: '土鸡蛋', spec: '10枚', qty: 1, price: 14.8, icon: `${ASSET}/food-egg.png` },
-      { name: '红富士苹果', spec: '约500g', qty: 1, price: 6.5, icon: `${ASSET}/food-apple.png` },
-    ],
-  },
-];
-const DEFAULT_ADDRESSES = [
-  {
-    id: 'addr-1',
-    name: '元点用户',
-    phone: '13800138000',
-    region: '广东省 深圳市 南山区',
-    detail: '科技园南路 88 号',
-    isDefault: true,
-  },
-];
-const DEFAULT_COUPONS = [
-  { id: 'cp-1', amount: 10, threshold: 59, platform: '叮咚买菜', title: '满减券', expire: '2026-12-31', status: 'unused' },
-  { id: 'cp-2', amount: 5, threshold: 0, platform: '京东到家', title: '运费券', expire: '2026-12-28', status: 'unused' },
-  { id: 'cp-3', amount: 8, threshold: 39, platform: '盒马', title: '满减券', expire: '2026-11-30', status: 'expired' },
-];
 const FRIDGE_LOOKS = {
   double: {
     body: { left: 0.182, right: 0.096, top: 0.065, bottom: 0.063 },
@@ -396,24 +287,11 @@ function normalizeItem(item) {
   return next;
 }
 
-function defaultItems() {
-  return [
-    { id: 'milk', name: '牛奶', zone: 'door', placedAt: daysAgoAt(1, 19, 20), portion: '1盒', risk: 'soon', pending: false },
-    { id: 'sauce', name: '沙拉酱', zone: 'door', placedAt: daysAgoAt(12, 9, 10), portion: '半瓶', risk: 'safe', pending: false },
-    { id: 'egg', name: '鸡蛋', zone: 'top', placedAt: daysAgoAt(3, 8, 30), portion: '6个', risk: 'safe', pending: false },
-    { id: 'yogurt', name: '酸奶', zone: 'top', placedAt: daysAgoAt(1, 20, 15), portion: '2杯', risk: 'soon', pending: true, candidates: ['酸奶', '牛奶', '奶酪'] },
-    { id: 'leftover', name: '剩菜', zone: 'middle', placedAt: daysAgoAt(2, 18, 40), portion: '1盒', risk: 'high', pending: false },
-    { id: 'lettuce', name: '生菜', zone: 'middle', placedAt: daysAgoAt(3, 17, 5), portion: '1把', risk: 'soon', pending: false },
-    { id: 'apple', name: '苹果', zone: 'drawer', placedAt: daysAgoAt(5, 10, 25), portion: '3个', risk: 'safe', pending: false },
-  ].map(normalizeItem);
-}
-
 function loadItems() {
   const stored = load(ITEM_KEY, null);
   if (!Array.isArray(stored)) {
-    const items = defaultItems();
-    save(ITEM_KEY, items);
-    return items;
+    save(ITEM_KEY, []);
+    return [];
   }
   const next = stored.map(normalizeItem);
   save(ITEM_KEY, next);
@@ -422,12 +300,6 @@ function loadItems() {
 
 function saveItems(items) {
   return save(ITEM_KEY, items.map(normalizeItem));
-}
-
-function resetItems() {
-  wx.removeStorageSync(CALLOUT_POS_KEY);
-  pendingPrompted = false;
-  return saveItems(defaultItems());
 }
 
 function decorateItem(item, index) {
@@ -592,7 +464,7 @@ function saveHomes(homes) {
 
 function loadDevices() {
   const stored = load(DEVICE_KEY, null);
-  let list = Array.isArray(stored) ? stored : DEFAULT_DEVICES.map((item) => ({ ...item }));
+  let list = Array.isArray(stored) ? stored : [];
   list = list.filter((item) => !REMOVED_DEVICE_IDS.includes(item.id));
   list = list.map((item) => {
     if (!isFridgeDevice(item)) {
@@ -844,15 +716,7 @@ function saveUser(patch) {
 
 function loadAccounts() {
   const stored = load(ACCOUNT_KEY, {});
-  const next = stored && typeof stored === 'object' ? { ...stored } : {};
-  if (!next[DEFAULT_PHONE]) {
-    next[DEFAULT_PHONE] = { password: DEFAULT_PASSWORD, name: '元点用户' };
-    save(ACCOUNT_KEY, next);
-  } else if (!next[DEFAULT_PHONE].name) {
-    next[DEFAULT_PHONE].name = '元点用户';
-    save(ACCOUNT_KEY, next);
-  }
-  return next;
+  return stored && typeof stored === 'object' ? { ...stored } : {};
 }
 
 function saveAccounts(accounts) {
@@ -864,10 +728,12 @@ function isPhone(phone) {
 }
 
 function startSession(phone, account) {
+  const current = loadUser();
   return saveUser({
     loggedIn: true,
-    name: account.name || loadUser().name || '',
+    name: account.name || current.name || '',
     phone,
+    accountNo: current.accountNo || `YD${String(phone).slice(-6)}`,
   });
 }
 
@@ -901,9 +767,9 @@ function birthLabel(birth) {
 
 function loadMessages() {
   const stored = load(MESSAGE_KEY, null);
-  if (Array.isArray(stored) && stored.length) return stored;
-  save(MESSAGE_KEY, DEFAULT_MESSAGES);
-  return DEFAULT_MESSAGES.map((item) => ({ ...item }));
+  if (Array.isArray(stored)) return stored;
+  save(MESSAGE_KEY, []);
+  return [];
 }
 
 function saveMessages(list) {
@@ -920,9 +786,9 @@ function money(value) {
 
 function loadOrders() {
   const stored = load(ORDER_KEY, null);
-  if (Array.isArray(stored) && stored.length) return stored;
-  save(ORDER_KEY, DEFAULT_ORDERS);
-  return DEFAULT_ORDERS.map((item) => ({ ...item, items: item.items.map((goods) => ({ ...goods })) }));
+  if (Array.isArray(stored)) return stored;
+  save(ORDER_KEY, []);
+  return [];
 }
 
 function saveOrders(list) {
@@ -946,9 +812,9 @@ function decorateOrder(order) {
 
 function loadAddresses() {
   const stored = load(ADDRESS_KEY, null);
-  if (Array.isArray(stored) && stored.length) return stored;
-  save(ADDRESS_KEY, DEFAULT_ADDRESSES);
-  return DEFAULT_ADDRESSES.map((item) => ({ ...item }));
+  if (Array.isArray(stored)) return stored;
+  save(ADDRESS_KEY, []);
+  return [];
 }
 
 function saveAddresses(list) {
@@ -957,9 +823,9 @@ function saveAddresses(list) {
 
 function loadCoupons() {
   const stored = load(COUPON_KEY, null);
-  if (Array.isArray(stored) && stored.length) return stored;
-  save(COUPON_KEY, DEFAULT_COUPONS);
-  return DEFAULT_COUPONS.map((item) => ({ ...item }));
+  if (Array.isArray(stored)) return stored;
+  save(COUPON_KEY, []);
+  return [];
 }
 
 function loadOrderNoticeHidden() {
@@ -1070,11 +936,8 @@ module.exports = {
   LANGUAGE_OPTIONS,
   HELP_TOPICS,
   ORDER_STATUS,
-  DEFAULT_PHONE,
-  DEFAULT_PASSWORD,
   loadItems,
   saveItems,
-  resetItems,
   decorateItem,
   fridgeView,
   pendingGroups,

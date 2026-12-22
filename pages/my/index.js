@@ -23,7 +23,7 @@ Page({
     this.setData({
       loggedIn: !!info.loggedIn,
       displayName: ome.displayName(info.name),
-      phoneText: ome.maskPhone(info.phone || ome.DEFAULT_PHONE),
+      phoneText: ome.maskPhone(info.phone),
       image: info.image || '',
     });
   },

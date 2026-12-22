@@ -60,7 +60,7 @@
   "compileType": "miniprogram",
   "libVersion": "3.7.8",
   "appid": "wxda0eec41bd0c9aba",
-  "projectname": "miniprogram-starter",
+  "projectname": "yuandianome-client",
   "condition": {
     "miniprogram": {
       "list": [

@@ -132,14 +132,21 @@
   z-index: 2;
 }
 
-.reset {
+.home-empty {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(0, 0, 0, 0.35);
+  font-size: 28rpx;
+}
+
+.home-empty--food {
   position: absolute;
-  left: 50%;
+  left: 0;
+  right: 0;
   bottom: 28rpx;
-  transform: translateX(-50%);
-  font-size: 22rpx;
-  white-space: nowrap;
-  color: #2f6bff;
+  height: auto;
 }
 
 .fridge-board {

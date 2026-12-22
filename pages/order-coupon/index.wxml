@@ -8,4 +8,5 @@
     </view>
     <view class="coupon__action">{{item.status === 'unused' ? '去使用' : '已失效'}}</view>
   </view>
+  <view class="coupon-empty" wx:if="{{!list.length}}">暂无优惠券</view>
 </view>
