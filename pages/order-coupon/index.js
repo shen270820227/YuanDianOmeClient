@@ -6,6 +6,10 @@ Page({
   },
 
   onShow() {
+    if (!ome.requireLogin()) {
+      wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/my/index' }) });
+      return;
+    }
     this.setData({ list: ome.loadCoupons() });
   },
 

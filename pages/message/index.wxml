@@ -13,7 +13,7 @@
       <view class="msg-tab__dot" wx:if="{{item.unread}}"></view>
     </view>
   </view>
-  <view class="msg-filter-wrap" wx:if="{{tab === 'device'}}">
+  <view class="msg-filter-wrap" wx:if="{{tab === 'device' && homes.length}}">
     <view class="msg-filter {{homeOpen ? 'is-open' : ''}}" bindtap="onHomeToggle">
       <text>{{homeName}}</text>
       <view class="msg-filter__caret"></view>

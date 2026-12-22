@@ -37,10 +37,12 @@ Page({
   },
 
   onSubscription() {
+    if (!ome.requireLogin()) return;
     wx.navigateTo({ url: '/pages/subscription/index' });
   },
 
   onOrders() {
+    if (!ome.requireLogin()) return;
     wx.navigateTo({ url: '/pages/orders/index' });
   },
 

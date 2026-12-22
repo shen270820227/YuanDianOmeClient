@@ -72,6 +72,7 @@ function leaderOf(food, card, board, fridge, body) {
 Page({
   data: {
     statusBarHeight: 20,
+    navBarHeight: 44,
     navRightPad: 96,
     activeTab: 'mine',
     tabs: [{ label: '我家', value: 'mine' }],
@@ -98,7 +99,7 @@ Page({
   },
 
   onLoad() {
-    this.setData({ statusBarHeight: ome.statusBarHeight(), navRightPad: ome.navRightPad() });
+    this.setData(ome.navMetrics());
   },
 
   onShow() {

@@ -74,10 +74,7 @@
   <view class="plus-mask" wx:if="{{plusOpen}}" bindtap="onPlusClose"></view>
 
   <view class="msg-fab" wx:if="{{activeTab === 'device'}}" bindtap="onChat">
-    <image class="msg-fab__img" src="/static/ome/device-ome.png" mode="aspectFit" />
-    <view class="msg-fab__badge">
-      <image class="msg-fab__badge-icon" src="/static/ome/icon-message.png" mode="aspectFit" />
-    </view>
+    <image class="msg-fab__img" src="/static/ome/icon-message.png" mode="aspectFit" />
     <view class="msg-fab__dot" wx:if="{{hasUnreadMessage}}"></view>
   </view>
 </view>

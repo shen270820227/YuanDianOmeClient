@@ -25,16 +25,20 @@ Page({
 
   refresh() {
     const messages = ome.loadMessages();
-    const homes = ome.loadHomes();
-    const home = homes.find((item) => item.id === this.data.homeId);
+    const usedHomeIds = new Set(ome.loadDevices().map((item) => item.homeId));
+    const homes = ome.loadHomes().filter((item) => usedHomeIds.has(item.id));
+    const homeId = homes.some((item) => item.id === this.data.homeId) ? this.data.homeId : '';
+    const home = homes.find((item) => item.id === homeId);
     const list = messages.filter((item) => {
       if (item.type !== this.data.tab) return false;
-      if (this.data.tab === 'device' && this.data.homeId && item.homeId !== this.data.homeId) return false;
+      if (this.data.tab === 'device' && homeId && item.homeId !== homeId) return false;
       return true;
     });
     this.setData({
       homes,
+      homeId,
       homeName: home ? home.name : '全部家庭',
+      homeOpen: homes.length ? this.data.homeOpen : false,
       list,
       tabs: [
         { id: 'device', name: '设备通知', unread: messages.some((item) => item.type === 'device' && item.unread) },

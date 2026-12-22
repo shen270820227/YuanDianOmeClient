@@ -15,7 +15,7 @@
     <image src="/static/ome/fridge-french.jpg" />
   </view>
   <view class="home-page__header" style="padding-top: {{statusBarHeight}}px; padding-right: {{navRightPad}}px;">
-    <view class="home-head">
+    <view class="home-head" style="height: {{navBarHeight}}px;">
       <scroll-view scroll-x class="home-tabs" enhanced show-scrollbar="{{false}}">
         <view class="home-tabs__inner">
           <view

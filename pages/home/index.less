@@ -21,23 +21,24 @@
 
 .home-head {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 16rpx;
+  box-sizing: border-box;
 }
 
 .home-tabs {
   flex: 1;
   min-width: 0;
+  height: 100%;
   white-space: nowrap;
 }
 
 .home-tabs__inner {
   display: inline-flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 36rpx;
-  min-height: 88rpx;
-  padding-top: 24rpx;
+  height: 100%;
 }
 
 .home-tabs__item {
@@ -46,7 +47,6 @@
   font-size: 32rpx;
   font-weight: 500;
   line-height: 1;
-  padding-bottom: 12rpx;
 }
 
 .home-tabs__item--active {

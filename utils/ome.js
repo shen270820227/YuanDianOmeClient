@@ -519,7 +519,13 @@ function homeTabs() {
 }
 
 function spaceTabs() {
-  return [{ label: '设备', value: 'device' }, ...homeTabs()];
+  const used = new Set(loadDevices().map((item) => item.homeId));
+  return [
+    { label: '设备', value: 'device' },
+    ...loadHomes()
+      .filter((home) => used.has(home.id))
+      .map((home) => ({ label: home.name, value: home.id })),
+  ];
 }
 
 function placeFoods(foods) {
@@ -840,6 +846,12 @@ function toast(title) {
   wx.showToast({ title, icon: 'none' });
 }
 
+function requireLogin() {
+  if (loadUser().loggedIn) return true;
+  toast('请先登录');
+  return false;
+}
+
 function statusBarHeight() {
   try {
     return wx.getWindowInfo().statusBarHeight || 20;
@@ -990,6 +1002,7 @@ module.exports = {
   hideOrderNotice,
   money,
   toast,
+  requireLogin,
   statusBarHeight,
   navRightPad,
   navMetrics,
