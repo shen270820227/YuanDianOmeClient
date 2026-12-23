@@ -1,6 +1,6 @@
 <view class="auth">
   <view class="auth__nav" style="padding-top: {{statusBarHeight}}px; height: {{navBarHeight}}px;">
-    <view class="auth__back" bindtap="onBack">‹</view>
+    <view class="auth__back" bindtap="onBack"></view>
   </view>
   <view class="auth__brand">
     <image class="auth__logo" src="/static/ome/logo-ome.jpg" mode="aspectFit" />

@@ -13,7 +13,7 @@ page {
 .msg-nav {
   display: flex;
   align-items: center;
-  padding: 0 16rpx;
+  padding: 0;
   box-sizing: content-box;
 }
 
@@ -23,8 +23,16 @@ page {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 56rpx;
-  line-height: 64rpx;
+}
+
+.msg-nav__back::before {
+  content: '';
+  width: 24rpx;
+  height: 24rpx;
+  border-left: 4rpx solid currentColor;
+  border-bottom: 4rpx solid currentColor;
+  transform: rotate(45deg);
+  box-sizing: border-box;
 }
 
 .msg-nav__title {
@@ -186,7 +194,8 @@ page {
 .msg-card__arrow {
   margin-left: 12rpx;
   color: rgba(0, 0, 0, 0.28);
-  font-size: 36rpx;
+  font-size: 56rpx;
+  line-height: 1;
 }
 
 .msg-card__foot {

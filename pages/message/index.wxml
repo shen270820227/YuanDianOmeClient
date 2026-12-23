@@ -1,6 +1,6 @@
 <view class="msg" wx:if="{{authorized}}">
   <view class="msg-nav" style="padding-top: {{statusBarHeight}}px; padding-right: {{navRightPad}}px; height: {{navBarHeight}}px;">
-    <view class="msg-nav__back" bindtap="onBack">‹</view>
+    <view class="msg-nav__back" bindtap="onBack"></view>
     <view class="msg-nav__title">消息中心</view>
     <view class="msg-nav__clear" bindtap="onClear">
       <image class="msg-nav__clear-icon" src="/static/ome/icon-clear.png" mode="aspectFit" />
