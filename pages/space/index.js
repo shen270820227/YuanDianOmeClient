@@ -1,4 +1,8 @@
 const ome = require('../../utils/ome');
+const sync = require('../../utils/sync');
+const { getToken } = require('../../utils/request');
+
+const FOCUS_HOME_KEY = 'ome_space_focus_home_v1';
 
 Page({
   data: {
@@ -9,33 +13,84 @@ Page({
     selectedHomeId: 'mine',
     tabs: [],
     deviceList: [],
-    plusOpen: false,
+    hasContent: false,
     hasUnreadMessage: false,
+    plusOpen: false,
+    currentHomeName: '我家',
   },
 
   onLoad() {
     this.setData(ome.navMetrics());
   },
 
+  resetView() {
+    this.setData({
+      tabs: [],
+      deviceList: [],
+      hasContent: false,
+      hasUnreadMessage: false,
+      plusOpen: false,
+    });
+  },
+
   onShow() {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ value: 'space' });
     }
-    this.refresh();
+    const showLocal = () => {
+      this.applyFocusHome();
+      this.refresh();
+    };
+    // 未登录时不跳转登录页，仅展示设备标签
+    if (!getToken()) {
+      showLocal();
+      return;
+    }
+    sync.syncFromServer()
+      .then(showLocal)
+      .catch(showLocal);
+  },
+
+  // 添加设备成功后回到空间页，自动切到设备所属家庭并展示新设备
+  applyFocusHome() {
+    let focus = null;
+    try {
+      focus = wx.getStorageSync(FOCUS_HOME_KEY) || null;
+      if (focus) wx.removeStorageSync(FOCUS_HOME_KEY);
+    } catch (err) {
+      focus = null;
+    }
+    if (!focus || !focus.homeId || !ome.isLoggedIn()) return;
+    const homeId = String(focus.homeId);
+    const tabs = ome.spaceTabs();
+    if (!tabs.some((tab) => tab.value === homeId)) return;
+    this.setData({ activeTab: 'device', selectedHomeId: homeId });
   },
 
   refresh() {
-    const tabs = ome.spaceTabs();
+    // 家庭列表来自设备/家庭接口同步，未登录时没有家庭数据，只保留“设备”标签
+    const loggedIn = ome.isLoggedIn();
+    const tabs = loggedIn ? ome.spaceTabs() : [{ label: '设备', value: 'device' }];
     const activeTab = tabs.some((tab) => tab.value === this.data.activeTab) ? this.data.activeTab : 'device';
-    const homes = ome.loadHomes();
-    const selectedHomeId = homes.some((home) => home.id === this.data.selectedHomeId) ? this.data.selectedHomeId : 'mine';
-    const deviceList = ome.loadDevices().filter((item) => item.homeId === selectedHomeId);
+    const homes = loggedIn ? ome.loadHomes() : [];
+    const tabHomeIds = tabs.filter((tab) => tab.value !== 'device').map((tab) => tab.value);
+    const fallbackHomeId = tabHomeIds[0] || (homes[0] ? homes[0].id : '');
+    // 家庭下最后一件设备被解绑后，该家庭标签仍保留，这里回退到第一个有效家庭
+    const selectedHomeId = tabHomeIds.includes(this.data.selectedHomeId) ? this.data.selectedHomeId : fallbackHomeId;
+    const allDevices = loggedIn ? ome.loadDevices() : [];
+    // “设备”标签展示全部设备；具体家庭标签只展示该家庭的设备
+    const deviceList = activeTab === 'device'
+      ? allDevices
+      : allDevices.filter((item) => item.homeId === activeTab);
+    const currentHome = homes.find((home) => home.id === selectedHomeId) || homes[0];
     this.setData({
       tabs,
       activeTab,
       selectedHomeId,
       deviceList,
-      hasUnreadMessage: ome.hasUnreadMessage(),
+      hasContent: allDevices.length > 0,
+      hasUnreadMessage: loggedIn && ome.hasUnreadMessage(),
+      currentHomeName: currentHome ? currentHome.name : '我家',
     });
   },
 
@@ -50,10 +105,20 @@ Page({
   },
 
   onChat() {
+    if (!ome.isLoggedIn()) {
+      ome.toast('请先登录后查看消息');
+      return;
+    }
     wx.navigateTo({ url: '/pages/message/index' });
   },
 
-  onPlus() {
+  // “+”下拉菜单：添加设备 / 扫一扫（未登录时仅提示，不跳转登录页）
+  onPlusToggle() {
+    if (!ome.isLoggedIn()) {
+      this.setData({ plusOpen: false });
+      ome.toast('请先登录后再添加设备');
+      return;
+    }
     this.setData({ plusOpen: !this.data.plusOpen });
   },
 
@@ -61,31 +126,48 @@ Page({
     this.setData({ plusOpen: false });
   },
 
-  onAddDevice() {
+  onMenuAddDevice() {
+    if (!ome.isLoggedIn()) {
+      this.setData({ plusOpen: false });
+      ome.toast('请先登录后再添加设备');
+      return;
+    }
     this.setData({ plusOpen: false });
-    wx.navigateTo({ url: '/pages/add-device/index' });
+    const homes = ome.loadHomes();
+    const current = homes.find((home) => home.id === this.data.selectedHomeId) || homes[0];
+    const homeName = current ? current.name : '我家';
+    wx.navigateTo({
+      url: `/pages/add-device/index?homeName=${encodeURIComponent(homeName)}`,
+    });
   },
 
-  onScan() {
+  onMenuScan() {
+    if (!ome.isLoggedIn()) {
+      this.setData({ plusOpen: false });
+      ome.toast('请先登录后再添加设备');
+      return;
+    }
     this.setData({ plusOpen: false });
     ome.toast('演示环境暂不调用摄像头，已模拟扫一扫');
   },
 
   onDeviceTap(e) {
+    if (!ome.guardLogin()) return;
     const { id } = e.currentTarget.dataset;
     const device = ome.loadDevices().find((item) => item.id === id);
     if (!device) return;
-    if (ome.isFridgeDevice(device)) {
-      wx.navigateTo({ url: `/pages/device/index?id=${device.id}` });
-      return;
-    }
-    ome.toast(device.name);
+    wx.navigateTo({ url: `/pages/device/index?id=${device.id}` });
   },
 
   onFeatureTap(e) {
+    if (!ome.guardLogin()) return;
     const { key } = e.currentTarget.dataset;
     if (key === 'replay') {
-      const home = ome.loadHomes().find((item) => item.id === this.data.activeTab) || { id: 'mine', name: '我家' };
+      const homes = ome.loadHomes();
+      const home = homes.find((item) => item.id === this.data.selectedHomeId)
+        || homes.find((item) => item.id === this.data.activeTab)
+        || homes[0]
+        || { id: '', name: '我家' };
       wx.navigateTo({
         url: `/pages/replay/index?homeId=${home.id}&homeName=${encodeURIComponent(home.name)}`,
       });

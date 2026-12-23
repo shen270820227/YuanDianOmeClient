@@ -1,3 +1,4 @@
+<block wx:if="{{authorized}}">
 <view class="account" wx:if="{{view === 'center'}}">
   <view class="account-hero">
     <view class="account-avatar {{image ? 'has-image' : ''}}">
@@ -57,12 +58,17 @@
       <text class="pinfo-row__arrow">›</text>
     </view>
     <picker mode="date" value="{{birth}}" bindchange="onBirth">
-      <view class="pinfo-row pinfo-row--last">
+      <view class="pinfo-row">
         <text class="pinfo-row__label">出生日期</text>
         <text class="pinfo-row__value {{birth ? '' : 'is-empty'}}">{{birthText}}</text>
         <text class="pinfo-row__arrow">›</text>
       </view>
     </picker>
+    <view class="pinfo-row pinfo-row--last" bindtap="onIntroduction">
+      <text class="pinfo-row__label">简介</text>
+      <text class="pinfo-row__value {{introduction ? '' : 'is-empty'}}">{{introduction || '未设置'}}</text>
+      <text class="pinfo-row__arrow">›</text>
+    </view>
   </view>
   <view class="pinfo-group">
     <view class="pinfo-row" data-view="realname" bindtap="onOpen">
@@ -80,10 +86,57 @@
 <view class="simple-page" wx:if="{{view === 'security'}}">
   <view class="simple-group">
     <view class="simple-row"><text>登录密码</text><text>已设置</text></view>
-    <view class="simple-row"><text>手机号</text><text>{{phoneText || '未绑定'}}</text></view>
+    <view class="simple-row simple-row--link" bindtap="onChangeMobile">
+      <text>手机号</text>
+      <view class="simple-row__right">
+        <text>{{phoneText || '未绑定'}}</text>
+        <text class="simple-row__arrow">›</text>
+      </view>
+    </view>
     <view class="simple-row"><text>登录设备</text><text>本机</text></view>
   </view>
   <view class="simple-note">如发现异常登录，请尽快修改密码并联系客服。</view>
+</view>
+
+<view class="simple-page" wx:if="{{view === 'mobile'}}">
+  <view class="account-form">
+    <view class="account-form__label">当前手机号</view>
+    <view class="account-form__current">{{phoneText || '未绑定'}}</view>
+
+    <view class="account-form__label">新手机号</view>
+    <view class="account-form__box">
+      <input
+        class="account-form__input"
+        type="number"
+        maxlength="11"
+        value="{{newPhone}}"
+        placeholder="请输入新手机号"
+        placeholder-class="account-form__placeholder"
+        bindinput="onNewPhone"
+      />
+    </view>
+
+    <view class="account-form__label">验证码</view>
+    <view class="account-form__code">
+      <view class="account-form__box account-form__box--code">
+        <input
+          class="account-form__input"
+          type="number"
+          maxlength="6"
+          value="{{smsCode}}"
+          placeholder="请输入验证码"
+          placeholder-class="account-form__placeholder"
+          bindinput="onSmsCode"
+        />
+      </view>
+      <view class="account-form__send {{smsCooldown > 0 || smsSending ? 'is-disabled' : ''}}" bindtap="onSendCode">
+        {{smsCooldown > 0 ? smsCooldown + 's' : '获取验证码'}}
+      </view>
+    </view>
+
+    <view class="simple-btn account-form__submit {{submitting ? 'is-disabled' : ''}}" bindtap="onSubmitMobile">确认修改</view>
+    <view class="simple-note">修改成功后请使用新手机号登录。</view>
+  </view>
 </view>
 
 <view class="simple-page" wx:if="{{view === 'realname'}}">
@@ -114,3 +167,4 @@
   </view>
   <view class="simple-note">开启后，部分账号操作需要监护人确认。</view>
 </view>
+</block>

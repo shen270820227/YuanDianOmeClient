@@ -1,3 +1,4 @@
+const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const cors = require('cors');
@@ -15,6 +16,19 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 app.get('/health', (_req, res) => {
   res.json({ code: 200, message: 'ok' });
+});
+
+// 关键帧图片（待确认物品抓拍图）
+app.get('/api/keyframes/:name', (req, res) => {
+  const name = path.basename(req.params.name || '');
+  if (!/^[A-Za-z0-9._-]+$/.test(name)) {
+    return res.status(400).json({ code: 400, message: '非法文件名' });
+  }
+  const filePath = path.join(videoStore.UPLOAD_DIR, name);
+  if (!fs.existsSync(filePath)) {
+    return res.status(404).json({ code: 404, message: '关键帧不存在' });
+  }
+  return res.sendFile(filePath);
 });
 
 app.use('/api/videos', videoRoutes);

@@ -1,7 +1,11 @@
 const ome = require('../../utils/ome');
+const api = require('../../api/ome');
+const sync = require('../../utils/sync');
+const { getToken } = require('../../utils/request');
 
 Page({
   data: {
+    authorized: false,
     statusBarHeight: 20,
     navBarHeight: 44,
     navRightPad: 96,
@@ -17,10 +21,31 @@ Page({
 
   onLoad() {
     this.setData(ome.navMetrics());
+    ome.guardLogin();
   },
 
   onShow() {
-    this.refresh();
+    if (!ome.guardLogin()) {
+      this.setData({ authorized: false, list: [] });
+      return;
+    }
+    if (!getToken()) {
+      this.setData({ authorized: false, list: [] });
+      ome.guardLogin();
+      return;
+    }
+    this.setData({ authorized: true });
+    sync
+      .syncFromServer()
+      .then(() => this.refresh())
+      .catch(() => {
+        if (!ome.isLoggedIn()) {
+          this.setData({ authorized: false, list: [] });
+          ome.guardLogin();
+          return;
+        }
+        this.refresh();
+      });
   },
 
   refresh() {
@@ -75,14 +100,28 @@ Page({
   onStop() {},
 
   onClearOk() {
-    ome.saveMessages(ome.loadMessages().map((item) => ({ ...item, unread: false })));
-    this.setData({ clearConfirm: false }, () => this.refresh());
+    const apply = () => {
+      ome.saveMessages(ome.loadMessages().map((item) => ({ ...item, unread: false })));
+      this.setData({ clearConfirm: false }, () => this.refresh());
+    };
+    if (!getToken()) {
+      apply();
+      return;
+    }
+    api
+      .markAllMessagesRead()
+      .then(apply)
+      .catch((err) => {
+        this.setData({ clearConfirm: false });
+        ome.toast(typeof err === 'string' ? err : '操作失败');
+      });
   },
 
   onOpen(e) {
     const id = e.currentTarget.dataset.id;
     const item = ome.loadMessages().find((msg) => msg.id === id);
     ome.saveMessages(ome.loadMessages().map((msg) => (msg.id === id ? { ...msg, unread: false } : msg)));
+    if (getToken()) api.markMessageRead(Number(id)).catch(() => {});
     if (item && item.type === 'device' && item.deviceId) {
       wx.navigateTo({ url: `/pages/device/index?id=${item.deviceId}` });
       return;

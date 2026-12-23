@@ -1,4 +1,7 @@
 const ome = require('../../utils/ome');
+const api = require('../../api/ome');
+const sync = require('../../utils/sync');
+const { getToken } = require('../../utils/request');
 
 Page({
   data: {
@@ -19,13 +22,20 @@ Page({
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ value: 'my' });
     }
-    const info = ome.loadUser();
-    this.setData({
-      loggedIn: !!info.loggedIn,
-      displayName: ome.displayName(info.name),
-      phoneText: ome.maskPhone(info.phone),
-      image: info.image || '',
-    });
+    const render = () => {
+      const info = ome.loadUser();
+      this.setData({
+        loggedIn: ome.isLoggedIn(),
+        displayName: ome.displayName(info.name),
+        phoneText: ome.maskPhone(info.phone),
+        image: info.image || '',
+      });
+    };
+    if (getToken()) {
+      sync.syncFromServer().then(render).catch(render);
+    } else {
+      render();
+    }
   },
 
   onAccount() {
@@ -37,12 +47,18 @@ Page({
   },
 
   onSubscription() {
-    if (!ome.requireLogin()) return;
+    if (!ome.isLoggedIn()) {
+      ome.toast('请先登录后查看订阅');
+      return;
+    }
     wx.navigateTo({ url: '/pages/subscription/index' });
   },
 
   onOrders() {
-    if (!ome.requireLogin()) return;
+    if (!ome.isLoggedIn()) {
+      ome.toast('请先登录后查看订单');
+      return;
+    }
     wx.navigateTo({ url: '/pages/orders/index' });
   },
 
@@ -61,9 +77,15 @@ Page({
       confirmText: '退出',
       success: (res) => {
         if (!res.confirm) return;
-        ome.logout();
-        this.onShow();
+        this.doLogout();
       },
     });
+  },
+
+  doLogout() {
+    // 清理本地会话后停留在“我的”页（展示未登录态），不自动跳转登录页
+    api.logout();
+    ome.logout();
+    this.setData({ loggedIn: false, displayName: '', phoneText: '', image: '' });
   },
 });

@@ -1,4 +1,4 @@
-<view class="order-list-page">
+<view class="order-list-page" wx:if="{{authorized}}">
   <view class="shop-tabs">
     <view
       class="shop-tabs__item {{tab === item.id ? 'is-on' : ''}}"
@@ -35,5 +35,6 @@
       <view class="shop-btn shop-btn--primary" wx:if="{{item.status === 'done'}}" data-id="{{item.id}}" catchtap="onRebuy">再次购买</view>
     </view>
   </view>
-  <view class="shop-empty" wx:if="{{!list.length}}">暂无相关订单</view>
+  <view class="shop-empty" wx:if="{{loading && !list.length}}">加载中...</view>
+  <view class="shop-empty" wx:elif="{{!list.length}}">暂无相关订单</view>
 </view>

@@ -9,6 +9,82 @@
   <view class="add-rescan" wx:if="{{!scanning}}" bindtap="onRescan">重新扫描</view>
   <view class="add-actions">
     <view class="add-actions__btn" bindtap="onManual">手动添加</view>
-    <view class="add-actions__btn" bindtap="onScan">扫码添加</view>
+    <view class="add-actions__btn" bindtap="onScan">扫一扫</view>
+  </view>
+
+  <view class="dev-sheet" wx:if="{{formOpen}}">
+    <view class="dev-sheet__mask" bindtap="onCloseForm"></view>
+    <view class="dev-sheet__panel">
+      <view class="dev-sheet__handle"></view>
+      <view class="dev-sheet__head">
+        <view class="dev-sheet__title">添加设备</view>
+        <view class="dev-sheet__close" bindtap="onCloseForm">
+          <text class="dev-sheet__close-icon">×</text>
+        </view>
+      </view>
+      <view class="dev-sheet__body">
+        <view class="dev-field">
+          <view class="dev-field__label">设备名称</view>
+          <view class="dev-field__box">
+            <input
+              class="dev-field__input"
+              value="{{deviceName}}"
+              placeholder="例如：书房冰箱"
+              placeholder-class="dev-field__placeholder"
+              maxlength="32"
+              bindinput="onNameInput"
+              confirm-type="next"
+            />
+            <view class="dev-field__clear" wx:if="{{deviceName}}" bindtap="onClearName">
+              <text class="dev-field__clear-icon">×</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="dev-field">
+          <view class="dev-field__label">家庭名称</view>
+          <scroll-view class="dev-home-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+            <view class="dev-home-row">
+              <view
+                class="dev-home-chip {{homeMode !== 'custom' && homeName === item.name ? 'is-on' : ''}} {{item.disabled ? 'is-disabled' : ''}}"
+                wx:for="{{homeOptions}}"
+                wx:key="name"
+                data-name="{{item.name}}"
+                data-disabled="{{item.disabled}}"
+                bindtap="onPickHome"
+              >
+                {{item.name}}
+              </view>
+              <view
+                class="dev-home-chip {{homeMode === 'custom' ? 'is-on' : ''}}"
+                bindtap="onPickCustom"
+              >
+                自定义
+              </view>
+            </view>
+          </scroll-view>
+          <view class="dev-field__box dev-field__box--custom" wx:if="{{homeMode === 'custom'}}">
+            <input
+              class="dev-field__input"
+              value="{{homeName}}"
+              placeholder="输入家庭名称，如：父母家"
+              placeholder-class="dev-field__placeholder"
+              maxlength="32"
+              bindinput="onHomeInput"
+              confirm-type="done"
+              bindconfirm="onConfirmAdd"
+            />
+            <view class="dev-field__clear" wx:if="{{homeName}}" bindtap="onClearHome">
+              <text class="dev-field__clear-icon">×</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="dev-sheet__foot">
+        <view class="dev-sheet__confirm {{submitting ? 'is-disabled' : ''}}" bindtap="onConfirmAdd">
+          下一步：冰箱选型
+        </view>
+      </view>
+    </view>
   </view>
 </view>

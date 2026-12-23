@@ -1,5 +1,7 @@
-<view class="auth" style="padding-top: {{statusBarHeight}}px;">
-  <view class="auth__back" bindtap="onBack">‹</view>
+<view class="auth">
+  <view class="auth__nav" style="padding-top: {{statusBarHeight}}px; height: {{navBarHeight}}px;">
+    <view class="auth__back" bindtap="onBack">‹</view>
+  </view>
   <view class="auth__brand">
     <image class="auth__logo" src="/static/ome/logo-ome.jpg" mode="aspectFit" />
     <text>元点 Ome</text>
@@ -10,12 +12,37 @@
     <text>手机号</text>
     <input type="number" maxlength="11" placeholder="请输入手机号" value="{{phone}}" bindinput="onPhone" />
   </view>
-  <view class="auth__field">
+  <view class="auth__field auth__field--password">
     <text>密码</text>
-    <input password placeholder="请输入密码" value="{{password}}" bindinput="onPassword" />
+    <view class="auth__password">
+      <input
+        wx:if="{{showPassword}}"
+        class="auth__password-input"
+        placeholder="请输入密码"
+        value="{{password}}"
+        bindinput="onPassword"
+      />
+      <input
+        wx:else
+        class="auth__password-input"
+        password
+        placeholder="请输入密码"
+        value="{{password}}"
+        bindinput="onPassword"
+      />
+      <view class="auth__eye" catchtap="onTogglePassword">
+        <image
+          class="auth__eye-icon"
+          src="{{showPassword ? '/static/ome/icon-eye.png' : '/static/ome/icon-eye-off.png'}}"
+          mode="aspectFit"
+        />
+      </view>
+    </view>
   </view>
   <view class="auth__agree" bindtap="onToggleAgree">
-    <view class="auth__check {{agreed ? 'is-on' : ''}}"></view>
+    <view class="auth__check {{agreed ? 'is-on' : ''}}">
+      <view class="auth__tick" wx:if="{{agreed}}"></view>
+    </view>
     <text>我已阅读并同意《用户协议》和《隐私政策》</text>
   </view>
   <view class="auth__btn" bindtap="onSubmit">登录</view>

@@ -1,4 +1,4 @@
-<view class="sub-page">
+<view class="sub-page" wx:if="{{authorized}}">
   <view class="order-notice" wx:if="{{!noticeHidden}}">
     <text class="order-notice__icon">i</text>
     <text class="order-notice__text">买菜平台订单请前往对应 App 查看</text>

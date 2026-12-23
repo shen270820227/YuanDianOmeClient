@@ -1,15 +1,25 @@
 const ome = require('./utils/ome');
+const sync = require('./utils/sync');
+const { getToken } = require('./utils/request');
 
 App({
   onLaunch() {
-    ome.loadItems();
-    ome.loadDevices();
-    ome.loadHomes();
-    ome.loadUser();
-    ome.loadAccounts();
-    ome.loadMessages();
-    ome.loadSettings();
-    ome.loadUserSettings();
+    if (getToken()) {
+      ome.loadItems();
+      ome.loadDevices();
+      ome.loadHomes();
+      ome.loadMessages();
+      ome.loadSettings();
+      ome.loadUserSettings();
+      ome.loadUser();
+      ome.loadAccounts();
+      sync.syncFromServer().catch(() => {});
+    } else {
+      // 未登录不读取任何业务缓存，避免旧会话数据在登录前展示
+      ome.clearSessionData();
+      ome.loadUser();
+      ome.loadUserSettings();
+    }
 
     const launchPage = ome.loadUserSettings().launchPage;
     if (launchPage === 'space') {

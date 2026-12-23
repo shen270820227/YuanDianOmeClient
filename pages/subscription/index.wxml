@@ -1,8 +1,8 @@
-<view class="sub-page">
+<view class="sub-page" wx:if="{{authorized}}">
   <view class="plan">
-    <view class="plan__name">首年服务</view>
-    <view class="plan__price">已含在设备里</view>
-    <view class="plan__next">次年 89.9 元/年，到期前再提醒续费</view>
+    <view class="plan__name">{{planName}}</view>
+    <view class="plan__price">{{planPrice}}</view>
+    <view class="plan__next">{{planNext}}</view>
   </view>
   <view class="group">
     <view class="group__title">本月用量</view>

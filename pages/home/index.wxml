@@ -7,6 +7,7 @@
     <image src="/static/ome/food-leftover.png" />
     <image src="/static/ome/food-lettuce.png" />
     <image src="/static/ome/food-apple.png" />
+    <image src="/static/ome/food-unknown.png" />
     <image src="/static/ome/status-ok.png" />
     <image src="/static/ome/status-soon.png" />
     <image src="/static/ome/status-pending.png" />
@@ -16,7 +17,7 @@
   </view>
   <view class="home-page__header" style="padding-top: {{statusBarHeight}}px; padding-right: {{navRightPad}}px;">
     <view class="home-head" style="height: {{navBarHeight}}px;">
-      <scroll-view scroll-x class="home-tabs" enhanced show-scrollbar="{{false}}">
+      <view class="home-tabs">
         <view class="home-tabs__inner">
           <view
             wx:for="{{tabs}}"
@@ -28,24 +29,15 @@
             {{item.label}}
           </view>
         </view>
-      </scroll-view>
-    </view>
-  </view>
-
-  <view class="alert-row" wx:if="{{activeTab === 'mine' && hasFridge}}">
-    <view class="alert alert--pending" wx:if="{{pendingCount}}" bindtap="onPendingTap">
-      <view class="alert__dot"></view>
-      待确认 <text class="alert__num">{{pendingCount}}</text>
-    </view>
-    <view class="alert alert--warn">
-      <view class="alert__dot"></view>
-      临期 <text class="alert__num">{{riskCount}}</text>
+      </view>
     </view>
   </view>
 
   <view class="stage">
-    <view class="home-empty" wx:if="{{activeTab === 'mine' && !hasFridge}}">暂无冰箱，请到空间页添加设备</view>
-    <view class="fridge-board" wx:if="{{activeTab === 'mine' && hasFridge}}" id="fridge-board">
+    <view class="home-empty home-empty--fridge" wx:if="{{onHomeTab && !hasFridge}}">
+      <view class="home-empty__text">暂无冰箱</view>
+    </view>
+    <view class="fridge-board" wx:if="{{onHomeTab && hasFridge}}" id="fridge-board">
       <view
         class="leader {{item.pending ? 'leader--pending' : ''}}"
         wx:for="{{leaders}}"
@@ -56,19 +48,29 @@
       <view
         wx:for="{{items}}"
         wx:key="id"
-        class="callout callout--{{item.riskClass}} {{selectedId === item.id ? 'is-on' : ''}} {{draggingId === item.id ? 'is-drag' : ''}}"
+        class="callout callout--{{item.riskClass}} {{selectedId === item.id ? 'is-on' : ''}} {{draggingId === item.id ? 'is-drag' : ''}} {{trashHover && draggingId === item.id ? 'is-trashing' : ''}}"
         style="left: {{item.calloutX}}%; top: {{item.calloutY}}%;"
         data-id="{{item.id}}"
         catchtouchstart="onCalloutStart"
         catchtouchmove="onCalloutMove"
         catchtouchend="onCalloutEnd"
+        catchtouchcancel="onCalloutEnd"
         catchtap="onFoodTap"
       >
-        <text class="callout__name">{{item.name}}</text>
+        <text class="callout__name">{{item.pending ? '待确认' : item.name}}</text>
         <image class="callout__status" src="{{item.statusIcon}}" mode="aspectFit" />
       </view>
 
-      <view class="cartoon-fridge" id="cartoon-fridge">
+      <view
+        class="cartoon-fridge {{fridgeSizeArmed ? 'is-resizing' : ''}}"
+        id="cartoon-fridge"
+        style="width: {{fridgeWidth}}rpx;"
+        bindtouchstart="onFridgeStart"
+        bindtouchmove="onFridgeMove"
+        bindtouchend="onFridgeEnd"
+        bindtouchcancel="onFridgeEnd"
+        bindtap="onFridgeTap"
+      >
         <image class="cartoon-fridge__pic" src="{{fridgeImage}}" mode="widthFix" bindload="onFridgeLoad" />
         <image
           wx:for="{{items}}"
@@ -76,20 +78,66 @@
           class="food-pic {{item.pending ? 'food-pic--pending' : ''}}"
           src="{{item.icon}}"
           mode="aspectFit"
-          style="left: {{item.x}}%; top: {{item.y}}%;"
+          style="left: {{item.x}}%; top: {{item.y}}%; width: {{foodIconSize}}rpx; height: {{foodIconSize}}rpx;"
           data-id="{{item.id}}"
           bindtap="onFoodTap"
         />
         <view class="cartoon-freezer" bindtap="onFreezerTap"></view>
+        <view class="fridge-size-bar" wx:if="{{fridgeSizeArmed}}" catchtap="onFridgeSizeBarTap">
+          <view
+            wx:for="{{fridgeSizeOptions}}"
+            wx:key="*this"
+            class="fridge-size-bar__item {{fridgeScale === item ? 'is-on' : ''}}"
+            data-value="{{item}}"
+            catchtap="onFridgeSizePick"
+          >{{item}}%</view>
+        </view>
       </view>
     </view>
-    <view class="home-empty home-empty--food" wx:if="{{activeTab === 'mine' && hasFridge && !itemCount}}">暂无食材</view>
+    <view class="home-empty home-empty--food" wx:if="{{onHomeTab && hasFridge && !itemCount}}">暂无食材</view>
   </view>
 
-  <view class="home-foot" wx:if="{{activeTab === 'mine' && hasFridge}}">
-    <view class="alert alert--count" bindtap="onOverview">
-      冷藏 <text class="alert__num">{{itemCount}}</text>
-    </view>
+  <view
+    class="bookmark bookmark--pending {{bookmarkArmedKey === 'pending' ? 'is-armed' : ''}}"
+    wx:if="{{onHomeTab && hasFridge && pendingCount}}"
+    style="{{bookmarkStyles.pending}}"
+    data-key="pending"
+    catchtouchstart="onBookmarkStart"
+    catchtouchmove="onBookmarkMove"
+    catchtouchend="onBookmarkEnd"
+    catchtouchcancel="onBookmarkCancel"
+  >
+    <view class="bookmark__dot"></view>
+    <text class="bookmark__label">待确认</text>
+    <text class="bookmark__num">{{pendingCount}}</text>
+  </view>
+  <view
+    class="bookmark bookmark--warn {{bookmarkArmedKey === 'warn' ? 'is-armed' : ''}}"
+    wx:if="{{onHomeTab && hasFridge && riskCount}}"
+    style="{{bookmarkStyles.warn}}"
+    data-key="warn"
+    catchtouchstart="onBookmarkStart"
+    catchtouchmove="onBookmarkMove"
+    catchtouchend="onBookmarkEnd"
+    catchtouchcancel="onBookmarkCancel"
+  >
+    <view class="bookmark__dot"></view>
+    <text class="bookmark__label">临期</text>
+    <text class="bookmark__num">{{riskCount}}</text>
+  </view>
+  <view
+    class="bookmark bookmark--cold {{bookmarkArmedKey === 'cold' ? 'is-armed' : ''}}"
+    wx:if="{{onHomeTab && hasFridge && itemCount}}"
+    style="{{bookmarkStyles.cold}}"
+    data-key="cold"
+    catchtouchstart="onBookmarkStart"
+    catchtouchmove="onBookmarkMove"
+    catchtouchend="onBookmarkEnd"
+    catchtouchcancel="onBookmarkCancel"
+  >
+    <view class="bookmark__dot"></view>
+    <text class="bookmark__label">冷藏</text>
+    <text class="bookmark__num">{{itemCount}}</text>
   </view>
 
   <view class="overview-mask" wx:if="{{pendingOpen}}" bindtap="onClosePending"></view>
@@ -102,9 +150,10 @@
         <view class="pending-block" wx:for="{{group.items}}" wx:key="id" wx:for-item="food">
           <view class="pending-card">
             <view class="pending-card__head">
-              <image class="pending-card__icon" src="{{food.icon}}" mode="aspectFit" />
+              <image wx:if="{{food.photo}}" class="pending-card__photo" src="{{food.photo}}" mode="aspectFill" />
+              <image wx:else class="pending-card__icon" src="{{food.icon}}" mode="aspectFit" />
               <view class="pending-card__meta">
-                <view class="pending-card__name">{{food.name}}</view>
+                <view class="pending-card__name">待确认物品</view>
                 <view class="pending-card__info">{{food.zoneName}} · {{food.portion}}</view>
               </view>
             </view>
@@ -119,7 +168,6 @@
                 data-name="{{choice.name}}"
                 bindtap="onPendingChoice"
               >
-                <image class="pending-choice__icon" src="{{choice.icon}}" mode="aspectFit" />
                 <text>{{choice.name}}</text>
               </view>
             </view>
@@ -133,12 +181,12 @@
   <view class="overview-mask" wx:if="{{overviewOpen}}" bindtap="onCloseOverview"></view>
   <view class="overview" wx:if="{{overviewOpen}}">
     <view class="overview__close" bindtap="onCloseOverview">×</view>
-    <view class="overview__title">食材总览</view>
-    <view class="overview__sub">冷藏 <text class="overview__num">{{itemCount}}</text></view>
+    <view class="overview__title">{{overviewMode === 'soon' ? '临期总览' : '食材总览'}}</view>
+    <view class="overview__sub">{{overviewMode === 'soon' ? '临期' : '冷藏'}} <text class="overview__num">{{overviewCount}}</text></view>
     <scroll-view scroll-y class="overview__list" enhanced show-scrollbar="{{false}}">
       <view
-        class="overview__item {{item.pending ? 'overview__item--pending' : ''}}"
-        wx:for="{{items}}"
+        class="overview__item"
+        wx:for="{{overviewItems}}"
         wx:key="id"
         data-id="{{item.id}}"
         bindtap="onOverviewItem"
@@ -153,8 +201,43 @@
         </view>
         <text class="overview__arrow">›</text>
       </view>
-      <view class="overview__empty" wx:if="{{!items.length}}">暂无食材</view>
+      <view class="overview__empty" wx:if="{{!overviewItems.length}}">{{overviewMode === 'soon' ? '暂无临期食材' : '暂无食材'}}</view>
     </scroll-view>
+  </view>
+
+  <view class="overview-mask" wx:if="{{trashOpen}}" bindtap="onCloseTrash"></view>
+  <view class="trash-sheet" wx:if="{{trashOpen}}">
+    <view class="pending-sheet__close" bindtap="onCloseTrash">×</view>
+    <view class="pending-sheet__title">选择要删除的食材</view>
+    <view class="trash-sheet__sub-row">
+      <view class="trash-sheet__sub">已选 {{trashCount}} 件</view>
+      <view
+        class="trash-sheet__all {{trashList.length && trashCount === trashList.length ? 'is-on' : ''}}"
+        bindtap="onTrashToggleAll"
+      >
+        {{trashList.length && trashCount === trashList.length ? '取消全选' : '全选'}}
+      </view>
+    </view>
+    <scroll-view scroll-y class="trash-sheet__list" enhanced show-scrollbar="{{false}}">
+      <view
+        class="trash-item {{item.on ? 'is-on' : ''}}"
+        wx:for="{{trashList}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="onTrashItemTap"
+      >
+        <view class="trash-item__check">{{item.on ? '✓' : ''}}</view>
+        <image class="trash-item__icon" src="{{item.icon}}" mode="aspectFit" />
+        <view class="trash-item__meta">
+          <view class="trash-item__name">{{item.pending ? '待确认' : item.name}}</view>
+          <view class="trash-item__info">{{item.zoneName}} · {{item.portion}}</view>
+        </view>
+      </view>
+      <view class="overview__empty" wx:if="{{!trashList.length}}">暂无食材</view>
+    </scroll-view>
+    <view class="trash-sheet__btn {{trashCount && !trashSubmitting ? '' : 'is-disabled'}}" bindtap="onTrashConfirm">
+      {{trashSubmitting ? '删除中...' : '确认删除'}}<text wx:if="{{trashCount}}">（{{trashCount}}）</text>
+    </view>
   </view>
 
   <view class="panel-mask" wx:if="{{selected}}" bindtap="onClosePanel"></view>
@@ -173,21 +256,25 @@
           />
           <image class="panel__status" src="{{selected.statusIcon}}" mode="aspectFit" />
         </view>
-        <view class="panel__sub">{{selected.statusText}}</view>
+        <view class="panel__sub-row">
+          <view class="panel__sub">{{selected.statusText}}</view>
+          <view class="panel__placed">{{selected.placedTime}}</view>
+        </view>
       </view>
     </view>
     <view class="panel__info">
-      <view class="panel__info-item">
-        <view class="panel__info-label">放入时间</view>
-        <view class="panel__info-value">{{selected.placedTime}}</view>
+      <view wx:if="{{selected.photo}}" class="panel__thumb-box" bindtap="onPreviewPhoto">
+        <image class="panel__thumb" src="{{selected.photo}}" mode="aspectFill" />
       </view>
-      <view class="panel__info-item" bindtap="onPickPortion">
-        <view class="panel__info-label">分量</view>
-        <view class="panel__info-pick">{{selected.portion}}</view>
-      </view>
-      <view class="panel__info-item" bindtap="onPickZone">
-        <view class="panel__info-label">位置</view>
-        <view class="panel__info-pick">{{selected.zoneName}}</view>
+      <view class="panel__info-fields">
+        <view class="panel__info-item" bindtap="onPickPortion">
+          <view class="panel__info-label">分量</view>
+          <view class="panel__info-pick">{{selected.portion}}</view>
+        </view>
+        <view class="panel__info-item" bindtap="onPickZone">
+          <view class="panel__info-label">位置</view>
+          <view class="panel__info-pick">{{selected.zoneName}}</view>
+        </view>
       </view>
     </view>
   </view>
@@ -205,6 +292,21 @@
           <view class="picker__item" wx:for="{{col}}" wx:key="*this">{{item}}</view>
         </picker-view-column>
       </picker-view>
+    </view>
+  </view>
+
+  <view
+    class="trash-fab {{trashOpen ? 'is-on' : ''}} {{trashHover ? 'is-hover' : ''}} {{trashQueuedIds.length ? 'has-queued' : ''}} {{trashFabMoved ? 'has-pos' : ''}} {{trashFabArmed ? 'is-armed' : ''}}"
+    wx:if="{{onHomeTab && hasFridge && itemCount}}"
+    style="{{trashFabStyle}}"
+    catchtouchstart="onTrashFabStart"
+    catchtouchmove="onTrashFabMove"
+    catchtouchend="onTrashFabEnd"
+    catchtouchcancel="onTrashFabCancel"
+  >
+    <image class="trash-fab__icon" src="/static/ome/icon-trash.png" mode="aspectFit" />
+    <view class="trash-fab__badge" wx:if="{{pendingCount > 0}}">
+      {{pendingCount > 99 ? '99+' : pendingCount}}
     </view>
   </view>
 </view>

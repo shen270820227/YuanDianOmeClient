@@ -1,4 +1,5 @@
 const ITEM_KEY = 'ome_fridge_items_v3';
+const ITEM_MAP_KEY = 'ome_fridge_items_by_home_v1';
 const CALLOUT_POS_KEY = 'ome_callout_pos_v3';
 const SETTING_KEY = 'ome_feature_settings_v1';
 const USER_SETTING_KEY = 'ome_user_settings_v1';
@@ -11,6 +12,7 @@ const ORDER_KEY = 'ome_orders_v2';
 const ADDRESS_KEY = 'ome_order_addresses_v2';
 const COUPON_KEY = 'ome_order_coupons_v2';
 const ORDER_NOTICE_KEY = 'ome_order_notice_v1';
+const MODEL_KEY = 'ome_fridge_models_v1';
 const ASSET = '/static/ome';
 
 const ZONES = [
@@ -70,6 +72,7 @@ const DEFAULT_USER_SETTINGS = {
   launchPage: 'home',
   region: '中国',
   language: 'zh-CN',
+  orderNoticeHidden: false,
 };
 const VIDEO_OPTIONS = [
   { id: 'wlan', name: '仅 WLAN' },
@@ -178,7 +181,6 @@ const SPEC_FIELDS = [
   { key: 'brand', label: '品牌' },
   { key: 'doorType', label: '门体类型' },
   { key: 'color', label: '颜色' },
-  { key: 'capacity', label: '总容量' },
   { key: 'openType', label: '开门方式' },
 ];
 const LEGACY_IDS = {
@@ -278,6 +280,10 @@ function foodIcon(iconId) {
   return FOOD_IDS.includes(iconId) ? `${ASSET}/food-${iconId}.png` : `${ASSET}/food-leftover.png`;
 }
 
+function unknownFoodIcon() {
+  return `${ASSET}/food-unknown.png`;
+}
+
 function normalizeItem(item) {
   const next = { ...item, ...formatPlaced(inferPlacedAt(item)) };
   if (next.pending) {
@@ -287,19 +293,61 @@ function normalizeItem(item) {
   return next;
 }
 
-function loadItems() {
-  const stored = load(ITEM_KEY, null);
-  if (!Array.isArray(stored)) {
-    save(ITEM_KEY, []);
-    return [];
+let activeHomeId = '';
+
+function setActiveHome(homeId) {
+  if (homeId != null && homeId !== '') activeHomeId = String(homeId);
+  return activeHomeId;
+}
+
+function defaultHomeId() {
+  const homes = loadHomes();
+  return homes[0] ? String(homes[0].id) : 'mine';
+}
+
+function resolveItemsHomeId(homeId) {
+  if (homeId != null && homeId !== '') return String(homeId);
+  return activeHomeId || defaultHomeId();
+}
+
+function readItemMap() {
+  const stored = load(ITEM_MAP_KEY, null);
+  if (stored && typeof stored === 'object' && !Array.isArray(stored)) return { ...stored };
+  return {};
+}
+
+function writeItemMap(map) {
+  save(ITEM_MAP_KEY, map);
+}
+
+function loadItems(homeId) {
+  const target = resolveItemsHomeId(homeId);
+  const map = readItemMap();
+  let source = Array.isArray(map[target]) ? map[target] : null;
+  if (!source) {
+    // 兼容旧版本单家庭缓存：只在存在旧数据且目标为默认冰箱所在家庭时迁移一次
+    const legacy = load(ITEM_KEY, null);
+    const fridge = homeFridge();
+    const legacyHome = fridge && fridge.homeId ? String(fridge.homeId) : defaultHomeId();
+    if (Array.isArray(legacy) && target === legacyHome) {
+      source = legacy;
+    } else {
+      source = [];
+    }
   }
-  const next = stored.map(normalizeItem);
-  save(ITEM_KEY, next);
+  const next = source.map(normalizeItem);
+  map[target] = next;
+  writeItemMap(map);
   return next;
 }
 
-function saveItems(items) {
-  return save(ITEM_KEY, items.map(normalizeItem));
+function saveItems(items, homeId) {
+  const target = resolveItemsHomeId(homeId);
+  const map = readItemMap();
+  const next = (items || []).map(normalizeItem);
+  map[target] = next;
+  writeItemMap(map);
+  return next;
 }
 
 function decorateItem(item, index) {
@@ -311,7 +359,8 @@ function decorateItem(item, index) {
     riskMark: item.pending ? '?' : mark[item.risk] || '!',
     riskClass: item.pending ? 'pending' : item.risk,
     statusText,
-    icon: foodIcon(iconId),
+    photo: item.imageUrl || '',
+    icon: item.pending ? unknownFoodIcon() : foodIcon(iconId),
     statusIcon: item.pending
       ? `${ASSET}/status-pending.png`
       : item.risk === 'soon' || item.risk === 'high'
@@ -363,17 +412,82 @@ function buildFridgeModels() {
 
 const FRIDGE_MODELS = buildFridgeModels();
 
+function doorLookKey(doorType) {
+  const text = String(doorType || '');
+  if (text.includes('上下') || text.includes('双门')) return 'double';
+  if (text.includes('三门')) return 'three';
+  return 'french';
+}
+
+function serverModelView(model) {
+  const key = doorLookKey(model.doorType);
+  const look = FRIDGE_LOOKS[key] || FRIDGE_LOOKS.french;
+  return {
+    id: String(model.id),
+    skuCode: model.skuCode || '',
+    brand: model.brand || '',
+    doorType: model.doorType || '',
+    color: model.color || '',
+    capacity: model.capacity || '',
+    fridgeCapacity: model.fridgeCapacity || '',
+    freezerCapacity: model.freezerCapacity || '',
+    size: model.size || '',
+    openType: model.openType || '',
+    imageUrl: model.imageUrl || '',
+    image: model.imageUrl || look.image,
+    body: look.body,
+    slots: look.slots,
+    name: `${model.capacity || ''}${model.doorType || ''}`,
+  };
+}
+
+function loadServerModels() {
+  const stored = load(MODEL_KEY, null);
+  return Array.isArray(stored) ? stored : [];
+}
+
+function saveServerModels(list) {
+  return save(MODEL_KEY, Array.isArray(list) ? list : []);
+}
+
+function matchFridgeModel(modelId) {
+  const local = FRIDGE_MODELS.find((item) => item.id === modelId);
+  if (local) return local;
+  const server = loadServerModels()
+    .map(serverModelView)
+    .find((item) => item.id === String(modelId) || (item.skuCode && item.skuCode === modelId));
+  return server || null;
+}
+
 function isFridgeDevice(device) {
   return !!device && (device.kind === 'ome' || device.kind === 'fridge' || device.id === 'ome-fridge');
 }
 
 function getFridgeModel(modelId) {
-  return FRIDGE_MODELS.find((item) => item.id === modelId) || FRIDGE_MODELS.find((item) => item.id === 'white') || FRIDGE_MODELS[0];
+  return matchFridgeModel(modelId) || FRIDGE_MODELS.find((item) => item.id === 'white') || FRIDGE_MODELS[0];
 }
 
 function modelLabel(model) {
   const item = model || getFridgeModel('white');
-  return `${item.brand} ${item.name}`;
+  return `${item.brand} ${item.doorType}`;
+}
+
+function doorSpec(doorType) {
+  return FRIDGE_DOORS.find((item) => item.doorType === doorType) || FRIDGE_DOORS[0];
+}
+
+function normalizeSelection(selected) {
+  const door = doorSpec(selected && selected.doorType);
+  const next = {
+    brand: FRIDGE_BRANDS.includes(selected && selected.brand) ? selected.brand : FRIDGE_BRANDS[0],
+    doorType: door.doorType,
+    color: selected && selected.color,
+    capacity: selected && selected.capacity,
+    openType: selected && selected.openType,
+  };
+  if (!door.colors.includes(next.color)) next.color = door.colors[0];
+  if (!door.openTypes.includes(next.openType)) next.openType = door.openTypes[0];
+  return next;
 }
 
 function selectionFromModel(model) {
@@ -388,50 +502,54 @@ function selectionFromModel(model) {
 }
 
 function findSku(selected) {
-  return FRIDGE_MODELS.find((sku) => SPEC_FIELDS.every((field) => sku[field.key] === selected[field.key])) || null;
-}
-
-function matchScore(sku, selected, key) {
-  return SPEC_FIELDS.reduce((score, field) => {
-    if (field.key === key) return score;
-    return score + (sku[field.key] === selected[field.key] ? 1 : 0);
-  }, 0);
+  const picked = normalizeSelection(selected || {});
+  const matched = FRIDGE_MODELS.filter((sku) => SPEC_FIELDS.every((field) => sku[field.key] === picked[field.key]));
+  if (!matched.length) return null;
+  return matched.find((sku) => sku.capacity === picked.capacity) || matched[0];
 }
 
 function applySpec(selected, key, value) {
-  const next = { ...selected, [key]: value };
-  const exact = findSku(next);
-  if (exact) return { selected: selectionFromModel(exact), sku: exact };
-  const candidates = FRIDGE_MODELS.filter((sku) => sku[key] === value).sort(
-    (a, b) => matchScore(b, selected, key) - matchScore(a, selected, key),
-  );
-  const sku = candidates[0] || getFridgeModel('white');
+  const current = normalizeSelection(selected || {});
+  const door = doorSpec(current.doorType);
+  if (key === 'openType' && !door.openTypes.includes(value)) {
+    const sku = findSku(current) || getFridgeModel('white');
+    return { selected: selectionFromModel(sku), sku };
+  }
+  if (key === 'color' && !door.colors.includes(value)) {
+    const sku = findSku(current) || getFridgeModel('white');
+    return { selected: selectionFromModel(sku), sku };
+  }
+  const next = normalizeSelection({ ...current, [key]: value });
+  const sku = findSku(next) || getFridgeModel('white');
   return { selected: selectionFromModel(sku), sku };
 }
 
 function buildSpecView(selected) {
   const current = findSku(selected) || getFridgeModel('white');
   const picked = selectionFromModel(current);
+  const door = doorSpec(picked.doorType);
   return {
     sku: current,
     selected: picked,
     selectedText: SPEC_FIELDS.map((field) => picked[field.key]).join(' / '),
     groups: SPEC_FIELDS.map((field) => {
       const values = [];
-      FRIDGE_MODELS.forEach((sku) => {
-        if (!values.includes(sku[field.key])) values.push(sku[field.key]);
-      });
+      if (field.key === 'openType') {
+        door.openTypes.forEach((value) => values.push(value));
+      } else if (field.key === 'color') {
+        door.colors.forEach((value) => values.push(value));
+      } else if (field.key === 'doorType') {
+        FRIDGE_DOORS.forEach((item) => values.push(item.doorType));
+      } else if (field.key === 'brand') {
+        FRIDGE_BRANDS.forEach((value) => values.push(value));
+      }
       return {
         key: field.key,
         label: field.label,
         options: values.map((value) => ({
           value,
           on: picked[field.key] === value,
-          disabled: !FRIDGE_MODELS.some(
-            (sku) =>
-              sku[field.key] === value &&
-              SPEC_FIELDS.every((item) => item.key === field.key || sku[item.key] === picked[item.key]),
-          ),
+          disabled: false,
         })),
       };
     }),
@@ -439,7 +557,6 @@ function buildSpecView(selected) {
       { label: '品牌', value: current.brand },
       { label: '门体类型', value: current.doorType },
       { label: '颜色', value: current.color },
-      { label: '总容量', value: current.capacity },
       { label: '冷藏容量', value: current.fridgeCapacity },
       { label: '冷冻容量', value: current.freezerCapacity },
       { label: '外形尺寸', value: current.size },
@@ -465,16 +582,17 @@ function saveHomes(homes) {
 function loadDevices() {
   const stored = load(DEVICE_KEY, null);
   let list = Array.isArray(stored) ? stored : [];
-  list = list.filter((item) => !REMOVED_DEVICE_IDS.includes(item.id));
+  // 产品只有冰箱设备，过滤历史缓存中误添加的摄像头设备
+  list = list.filter((item) => !REMOVED_DEVICE_IDS.includes(item.id) && item.kind !== 'camera');
   list = list.map((item) => {
     if (!isFridgeDevice(item)) {
       return { ...item, icon: item.icon || `${ASSET}/device-camera.png` };
     }
-    const model = getFridgeModel(item.modelId);
+    const model = matchFridgeModel(item.modelId);
     return {
       ...item,
       kind: item.kind === 'fridge' ? 'fridge' : 'ome',
-      modelId: model.id,
+      modelId: model ? model.id : item.modelId || 'white',
       icon: `${ASSET}/device-ome.png`,
       homeDisplay: item.homeDisplay === true || (item.homeDisplay !== false && item.id === 'ome-fridge'),
     };
@@ -491,8 +609,12 @@ function saveDevicePatch(deviceId, patch) {
   return saveDevices(loadDevices().map((item) => (item.id === deviceId ? { ...item, ...patch } : item)));
 }
 
-function homeFridge() {
+function homeFridge(homeId) {
   const list = loadDevices();
+  if (homeId != null && homeId !== '') {
+    const inHome = list.filter((item) => isFridgeDevice(item) && String(item.homeId) === String(homeId));
+    return inHome.find((item) => item.homeDisplay) || inHome[0];
+  }
   return (
     list.find((item) => item.homeDisplay && isFridgeDevice(item)) ||
     list.find((item) => isFridgeDevice(item) && item.homeId === 'mine') ||
@@ -502,38 +624,40 @@ function homeFridge() {
 
 function applyFridgeModel(deviceId, modelId) {
   const model = getFridgeModel(modelId);
-  const next = loadDevices().map((item) => {
+  const list = loadDevices();
+  const target = list.find((item) => item.id === deviceId);
+  const targetHome = target ? String(target.homeId) : '';
+  const next = list.map((item) => {
     if (item.id === deviceId) return { ...item, modelId: model.id, homeDisplay: true };
-    if (isFridgeDevice(item)) return { ...item, homeDisplay: false };
+    if (isFridgeDevice(item) && (!targetHome || String(item.homeId) === targetHome)) {
+      return { ...item, homeDisplay: false };
+    }
     return item;
   });
   saveDevices(next);
   return model;
 }
 
+// 首页按家庭展示导航栏：有几个家庭就展示几个标签
 function homeTabs() {
-  const used = new Set(loadDevices().map((item) => item.homeId));
-  return loadHomes()
-    .filter((home) => home.id === 'mine' || used.has(home.id))
-    .map((home) => ({ label: home.name, value: home.id }));
+  const homes = loadHomes();
+  return homes.map((home) => ({ label: home.name, value: String(home.id) }));
 }
 
 function spaceTabs() {
-  const used = new Set(loadDevices().map((item) => item.homeId));
   return [
     { label: '设备', value: 'device' },
-    ...loadHomes()
-      .filter((home) => used.has(home.id))
-      .map((home) => ({ label: home.name, value: home.id })),
+    ...loadHomes().map((home) => ({ label: home.name, value: home.id })),
   ];
 }
 
-function placeFoods(foods) {
+function placeFoods(foods, fridge) {
   const used = {};
-  const fridge = homeFridge();
-  const zoneSlots = getFridgeModel(fridge && fridge.modelId).slots;
+  const targetFridge = fridge || homeFridge();
+  const zoneSlots = getFridgeModel(targetFridge && targetFridge.modelId).slots;
   return foods.map((item) => {
-    const slots = zoneSlots[item.zone] || zoneSlots.middle;
+    const zone = item.zone === 'cold_back' ? 'drawer' : item.zone === 'cold_front' ? 'middle' : item.zone;
+    const slots = zoneSlots[zone] || zoneSlots.middle;
     const index = used[item.zone] || 0;
     used[item.zone] = index + 1;
     const slot = slots[Math.min(index, slots.length - 1)];
@@ -611,21 +735,111 @@ function saveCalloutPos(id, pos) {
   save(CALLOUT_POS_KEY, next);
 }
 
+function clearCalloutPos(id) {
+  const stored = load(CALLOUT_POS_KEY, {}) || {};
+  if (!stored || typeof stored !== 'object' || !(id in stored)) return;
+  const next = { ...stored };
+  delete next[id];
+  save(CALLOUT_POS_KEY, next);
+}
+
+function unlinkLocalPhoto(url) {
+  if (!url) return;
+  const text = String(url);
+  // 仅处理本地图片文件；网络图片由运行时缓存管理
+  if (/^https?:\/\//i.test(text) || text.indexOf('/static/') === 0 || text.indexOf('data:') === 0) return;
+  try {
+    if (typeof wx !== 'undefined' && wx.getFileSystemManager) {
+      const fs = wx.getFileSystemManager();
+      fs.unlink({ filePath: text, fail() {} });
+    }
+  } catch (err) {
+    // ignore
+  }
+}
+
+/**
+ * 食材被删除或后端已不存在时，及时清理本地保存的食材数据与图片引用。
+ * 传入食材 id 列表，幂等，可重复调用。
+ */
+function purgeFoodLocal(ids) {
+  const set = {};
+  (ids || []).forEach((id) => {
+    if (id != null && id !== '') set[String(id)] = true;
+  });
+  const keys = Object.keys(set);
+  if (!keys.length) return;
+  try {
+    const map = readItemMap();
+    let mapChanged = false;
+    Object.keys(map).forEach((homeKey) => {
+      const list = Array.isArray(map[homeKey]) ? map[homeKey] : [];
+      const removed = list.filter((item) => item && set[String(item.id)]);
+      if (!removed.length) return;
+      removed.forEach((item) => unlinkLocalPhoto(item.photo || item.imageUrl || item.localPhoto));
+      map[homeKey] = list.filter((item) => !item || !set[String(item.id)]);
+      mapChanged = true;
+    });
+    if (mapChanged) writeItemMap(map);
+
+    // 兼容旧版单家庭缓存，避免已删除食材的图片残留
+    const legacy = load(ITEM_KEY, null);
+    if (Array.isArray(legacy)) {
+      const removed = legacy.filter((item) => item && set[String(item.id)]);
+      if (removed.length) {
+        removed.forEach((item) => unlinkLocalPhoto(item.photo || item.imageUrl || item.localPhoto));
+        save(ITEM_KEY, legacy.filter((item) => !item || !set[String(item.id)]));
+      }
+    }
+
+    const stored = load(CALLOUT_POS_KEY, null);
+    if (stored && typeof stored === 'object') {
+      const next = { ...stored };
+      let posChanged = false;
+      keys.forEach((id) => {
+        if (id in next) {
+          delete next[id];
+          posChanged = true;
+        }
+      });
+      if (posChanged) save(CALLOUT_POS_KEY, next);
+    }
+  } catch (err) {
+    // ignore
+  }
+}
+
+function getStoredCalloutPos() {
+  const stored = load(CALLOUT_POS_KEY, {});
+  return stored && typeof stored === 'object' ? stored : {};
+}
+
 function fridgeView(homeTab, selectedId) {
-  const list = placeFoods((homeTab === 'mine' ? loadItems() : []).map(decorateItem));
+  const homes = loadHomes();
+  const homeId = homeTab && homes.some((home) => String(home.id) === String(homeTab))
+    ? String(homeTab)
+    : defaultHomeId();
+  setActiveHome(homeId);
+  const fridge = homeFridge(homeId);
+  const rawItems = fridge ? loadItems(homeId) : [];
+  const list = placeFoods(rawItems.map(decorateItem), fridge);
   const calloutPos = loadCalloutPos(list);
   list.forEach((item) => {
     item.calloutX = calloutPos[item.id] ? calloutPos[item.id].x : 0;
     item.calloutY = calloutPos[item.id] ? calloutPos[item.id].y : 0;
   });
+  const model = getFridgeModel(fridge && fridge.modelId);
   return {
+    homeId,
+    fridgeId: fridge ? String(fridge.id) : '',
+    hasFridge: !!fridge,
     items: list,
     pendingCount: list.filter((item) => item.pending).length,
-    riskCount: list.filter((item) => item.risk === 'soon' || item.risk === 'high').length,
+    riskCount: list.filter((item) => !item.pending && (item.risk === 'soon' || item.risk === 'high')).length,
     itemCount: list.length,
     selected: list.find((item) => item.id === selectedId) || null,
-    fridgeImage: getFridgeModel(homeFridge() && homeFridge().modelId).image,
-    fridgeBody: getFridgeModel(homeFridge() && homeFridge().modelId).body,
+    fridgeImage: model.image,
+    fridgeBody: model.body,
   };
 }
 
@@ -633,13 +847,12 @@ function pendingGroups(list, pendingChoice) {
   const pending = list.filter((item) => item.pending).sort((a, b) => (b.placedAt || 0) - (a.placedAt || 0));
   const groups = [];
   pending.forEach((item) => {
-    const choice = (pendingChoice && pendingChoice[item.id]) || item.name;
+    const choice = (pendingChoice && pendingChoice[item.id]) || '';
     const view = {
       ...item,
       choice,
-      candidates: (item.candidates || [item.name]).map((name) => ({
+      candidates: (item.candidates || []).map((name) => ({
         name,
-        icon: foodIcon(iconIdByName(name, item.iconId || item.id)),
         on: name === choice,
       })),
     };
@@ -669,6 +882,12 @@ function splitPortion(portion) {
   const unit = PORTION_UNITS.find((item) => text.endsWith(item));
   if (!unit) return { amount: '1', unit: '份' };
   return { amount: text.slice(0, -unit.length) || '1', unit };
+}
+
+function splitPortionValue(portion) {
+  const parts = splitPortion(portion);
+  const amount = parts.amount === '半' ? 0.5 : Number(parts.amount) || 1;
+  return { quantityMin: amount, quantityMax: amount, unit: parts.unit };
 }
 
 function portionColumns(portion) {
@@ -743,7 +962,37 @@ function startSession(phone, account) {
   });
 }
 
+const SESSION_KEYS = [
+  HOME_KEY,
+  DEVICE_KEY,
+  ITEM_KEY,
+  ITEM_MAP_KEY,
+  MESSAGE_KEY,
+  ORDER_KEY,
+  ADDRESS_KEY,
+  COUPON_KEY,
+  MODEL_KEY,
+  USER_SETTING_KEY,
+  SETTING_KEY,
+  ORDER_NOTICE_KEY,
+  CALLOUT_POS_KEY,
+];
+
+function clearSessionData() {
+  try {
+    SESSION_KEYS.forEach((key) => wx.removeStorageSync(key));
+  } catch (err) {
+    // ignore
+  }
+}
+
 function logout() {
+  try {
+    require('./request').clearToken();
+  } catch (err) {
+    // ignore
+  }
+  clearSessionData();
   return saveUser({ ...DEFAULT_USER, loggedIn: false, name: '', phone: '' });
 }
 
@@ -758,9 +1007,10 @@ function maskPhone(phone) {
 }
 
 function genderLabel(gender) {
-  if (gender === 0 || gender === '0' || gender === '男') return '男';
-  if (gender === 1 || gender === '1' || gender === '女') return '女';
-  if (gender === 2 || gender === '2' || gender === '保密') return '保密';
+  // 后端 SexEnum：1=男、2=女、0=未知；同时兼容旧版本本地缓存的字符串值
+  if (gender === 1 || gender === '1' || gender === '男') return '男';
+  if (gender === 2 || gender === '2' || gender === '女') return '女';
+  if (gender === 0 || gender === '0' || gender === '保密' || gender === '未知') return '保密';
   return '未设置';
 }
 
@@ -783,7 +1033,7 @@ function saveMessages(list) {
 }
 
 function hasUnreadMessage(list = loadMessages()) {
-  return list.some((item) => item.unread);
+  return (list || []).some((item) => item && !!item.unread);
 }
 
 function money(value) {
@@ -846,9 +1096,92 @@ function toast(title) {
   wx.showToast({ title, icon: 'none' });
 }
 
+function isLoggedIn() {
+  let token = '';
+  try {
+    token = require('./request').getToken();
+  } catch (err) {
+    token = '';
+  }
+  return !!(loadUser().loggedIn && token);
+}
+
+function currentRoute() {
+  try {
+    const pages = getCurrentPages();
+    return pages.length ? pages[pages.length - 1].route || '' : '';
+  } catch (err) {
+    return '';
+  }
+}
+
+function openLoginPage() {
+  const route = currentRoute();
+  if (route === 'pages/login/login' || route === 'pages/register/index') return;
+  const url = '/pages/login/login';
+  const go = () => {
+    wx.navigateTo({
+      url,
+      fail: () => {
+        setTimeout(() => {
+          wx.navigateTo({ url });
+        }, 80);
+      },
+    });
+  };
+  try {
+    wx.hideToast();
+  } catch (err) {
+    // ignore
+  }
+  go();
+}
+
+let loginRedirecting = false;
+
+// 受保护页面专用：未登录时直接替换当前页面为登录页，避免停留在受保护页面或返回后仍可访问
+function guardLogin() {
+  if (isLoggedIn()) return true;
+  clearSessionData();
+  const route = currentRoute();
+  if (route === 'pages/login/login' || route === 'pages/register/index') return true;
+  if (loginRedirecting) return false;
+  loginRedirecting = true;
+  const reset = () => {
+    setTimeout(() => {
+      loginRedirecting = false;
+    }, 600);
+  };
+  try {
+    wx.hideToast();
+  } catch (err) {
+    // ignore
+  }
+  const isTabPage = route === 'pages/home/index' || route === 'pages/space/index' || route === 'pages/my/index';
+  if (isTabPage) {
+    wx.reLaunch({
+      url: '/pages/login/login',
+      success: reset,
+      fail: () => {
+        loginRedirecting = false;
+      },
+    });
+    return false;
+  }
+  wx.redirectTo({
+    url: '/pages/login/login',
+    success: reset,
+    fail: () => {
+      loginRedirecting = false;
+      wx.reLaunch({ url: '/pages/login/login' });
+    },
+  });
+  return false;
+}
+
 function requireLogin() {
-  if (loadUser().loggedIn) return true;
-  toast('请先登录');
+  if (isLoggedIn()) return true;
+  openLoginPage();
   return false;
 }
 
@@ -930,7 +1263,9 @@ function addDevice({ name, homeName, isFridge }) {
   let nextDevices = [...loadDevices(), device];
   if (model) {
     nextDevices = nextDevices.map((item) =>
-      item.id === device.id || !isFridgeDevice(item) ? item : { ...item, homeDisplay: false },
+      item.id === device.id || !isFridgeDevice(item) || String(item.homeId) !== String(home.id)
+        ? item
+        : { ...item, homeDisplay: false },
     );
   }
   saveDevices(nextDevices);
@@ -950,6 +1285,7 @@ module.exports = {
   ORDER_STATUS,
   loadItems,
   saveItems,
+  setActiveHome,
   decorateItem,
   fridgeView,
   pendingGroups,
@@ -957,6 +1293,9 @@ module.exports = {
   portionColumns,
   loadCalloutPos,
   saveCalloutPos,
+  clearCalloutPos,
+  purgeFoodLocal,
+  getStoredCalloutPos,
   defaultCalloutPos,
   loadSettings,
   saveSettings,
@@ -973,6 +1312,10 @@ module.exports = {
   spaceTabs,
   isFridgeDevice,
   getFridgeModel,
+  matchFridgeModel,
+  loadServerModels,
+  saveServerModels,
+  serverModelView,
   modelLabel,
   selectionFromModel,
   applySpec,
@@ -1002,7 +1345,10 @@ module.exports = {
   hideOrderNotice,
   money,
   toast,
+  isLoggedIn,
+  clearSessionData,
   requireLogin,
+  guardLogin,
   statusBarHeight,
   navRightPad,
   navMetrics,
@@ -1011,4 +1357,5 @@ module.exports = {
   addDevice,
   iconIdByName,
   foodIcon,
+  splitPortionValue,
 };

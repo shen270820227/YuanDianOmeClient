@@ -25,5 +25,5 @@
       </view>
     </view>
   </view>
-  <view class="model-confirm" bindtap="onConfirm">确认选型</view>
+  <view class="model-confirm {{submitting ? 'is-disabled' : ''}}" bindtap="onConfirm">{{mode === 'add' ? '确认选型并添加设备' : '确认选型'}}</view>
 </view>

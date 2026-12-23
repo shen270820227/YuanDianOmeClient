@@ -126,6 +126,12 @@
       }
     ]
   },
+  "preloadRule": {
+    "pages/my/index": {
+      "network": "all",
+      "packages": ["login"]
+    }
+  },
   "resolveAlias": {
     "~/*": "/*"
   },

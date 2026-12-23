@@ -1,4 +1,6 @@
 const ome = require('../../utils/ome');
+const api = require('../../api/ome');
+const { getToken } = require('../../utils/request');
 
 const HELP = {
   legal: {
@@ -22,6 +24,37 @@ const HELP = {
   },
 };
 
+function buildDeviceRows(device, shadow) {
+  const isCamera = device.kind === 'camera';
+  const room = device.room || (isCamera ? '玄关' : '厨房');
+  const s = shadow || {};
+  const rows = [
+    { label: '设备名称', value: device.name || (isCamera ? '门口摄像头' : '元点 Ome') },
+    {
+      label: '型号',
+      value: isCamera ? '元点智能摄像头' : device.fridgeName || ome.modelLabel(ome.getFridgeModel(device.modelId)),
+    },
+    { label: '摆放位置', value: room },
+    { label: '在线状态', value: (s.online !== undefined ? s.online : device.online !== false) ? '在线' : '离线' },
+    { label: '供电', value: s.powerSource === 'battery' ? '电池供电' : device.powerLabel || 'USB 常供电' },
+    { label: 'WiFi', value: `${room} 2.4G · ${device.wifi || '良好'}` },
+    { label: '镜头洁净度', value: s.cameraStatus || device.lens || '洁净' },
+  ];
+  if (device.sn) rows.push({ label: '设备序列号', value: device.sn });
+  if (device.firmware) rows.push({ label: '固件版本', value: device.firmware });
+  if (s.installLabel) rows.push({ label: '安装状态', value: s.installLabel });
+  if (s.storagePct != null) rows.push({ label: '存储余量', value: `${s.storagePct}%` });
+  if (!isCamera) {
+    const tof = s.tofCm != null ? `关门读数 ${s.tofCm} 厘米` : '等待检测';
+    rows.push(
+      { label: '门开检测', value: `${device.doorLabel || '未知'} · ${tof}` },
+      { label: '麦克风', value: s.micStatus || '正常' },
+      { label: '扬声器', value: s.speakerStatus || '正常' },
+    );
+  }
+  return rows;
+}
+
 Page({
   data: {
     type: 'info',
@@ -39,19 +72,15 @@ Page({
     if (type === 'info') {
       const device = ome.loadDevices().find((item) => item.id === id) || ome.homeFridge() || {};
       wx.setNavigationBarTitle({ title: '设备信息' });
-      this.setData({
-        rows: [
-          { label: '设备名称', value: device.name || '元点 Ome' },
-          { label: '型号', value: ome.modelLabel(ome.getFridgeModel(device.modelId)) },
-          { label: '摆放位置', value: device.room || '厨房' },
-          { label: '在线状态', value: device.online === false ? '离线' : '在线' },
-          { label: '供电', value: '常供电，适配器已连接' },
-          { label: 'WiFi', value: '厨房 2.4G · 良好' },
-          { label: '镜头洁净度', value: '良好，建议每周擦一次盖子' },
-          { label: '门开检测', value: '关门读数 2.4 厘米 · 正常' },
-          { label: '麦克风', value: '物理开关开着，录音时指示灯亮' },
-        ],
-      });
+      this.setData({ rows: buildDeviceRows(device) });
+      if (getToken() && /^\d+$/.test(String(device.id || ''))) {
+        api
+          .getDeviceShadow(Number(device.id))
+          .then((shadow) => {
+            if (shadow) this.setData({ rows: buildDeviceRows(device, shadow) });
+          })
+          .catch(() => {});
+      }
       return;
     }
     const help = HELP[type] || HELP.faq;

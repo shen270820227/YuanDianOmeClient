@@ -1,4 +1,6 @@
 const ome = require('../../utils/ome');
+const api = require('../../api/ome');
+const { getToken } = require('../../utils/request');
 
 const TITLES = {
   main: '设置',
@@ -33,6 +35,29 @@ Page({
 
   onShow() {
     this.refresh();
+    if (!getToken()) return;
+    api
+      .getUserSetting()
+      .then((setting) => {
+        if (!setting) return;
+        ome.saveUserSettings({
+          notifyDevice: !!setting.notifyDevice,
+          notifyOrder: !!setting.notifyOrder,
+          notifySystem: !!setting.notifySystem,
+          wechatPush: !!setting.wechatPush,
+          videoAutoplay: setting.videoAutoplay || 'wlan',
+          buttonSound: !!setting.buttonSound,
+          buttonVibrate: !!setting.buttonVibrate,
+          autoDiscover: !!setting.autoDiscover,
+          familyRecommend: !!setting.familyRecommend,
+          launchPage: setting.launchPage || 'home',
+          region: setting.region || '中国',
+          language: setting.language || 'zh-CN',
+          orderNoticeHidden: !!setting.orderNoticeHidden,
+        });
+        this.refresh();
+      })
+      .catch(() => {});
   },
 
   refresh() {
@@ -71,17 +96,24 @@ Page({
     wx.navigateTo({ url: `/pages/settings/index?${query}` });
   },
 
+  persist(patch) {
+    ome.saveUserSettings(patch);
+    this.refresh();
+    if (!getToken()) return;
+    api.updateUserSetting(patch).catch((err) => {
+      ome.toast(typeof err === 'string' ? err : '设置保存失败');
+    });
+  },
+
   onSwitch(e) {
     const { key } = e.currentTarget.dataset;
-    ome.saveUserSettings({ [key]: !this.data[key] });
-    this.refresh();
+    this.persist({ [key]: !this.data[key] });
   },
 
   onChoice(e) {
     const id = e.currentTarget.dataset.id;
     const key = this.data.choiceType === 'launch' ? 'launchPage' : this.data.choiceType === 'language' ? 'language' : 'videoAutoplay';
-    ome.saveUserSettings({ [key]: id });
-    this.refresh();
+    this.persist({ [key]: id });
   },
 
   onScan() {

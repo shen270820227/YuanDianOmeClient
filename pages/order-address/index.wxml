@@ -1,5 +1,5 @@
-<view class="sub-page">
-  <view class="addr-card" wx:for="{{list}}" wx:key="id">
+<view class="sub-page" wx:if="{{authorized}}">
+  <view class="addr-card" wx:for="{{list}}" wx:key="id" data-id="{{item.id}}" bindlongpress="onDelete">
     <view class="addr-card__user">{{item.name}}  {{item.phoneText}}</view>
     <view class="addr-card__text">{{item.region}} {{item.detail}}</view>
     <view class="addr-card__default {{item.isDefault ? 'is-on' : ''}}" data-id="{{item.id}}" bindtap="onDefault">
