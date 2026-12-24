@@ -1,0 +1,14 @@
+<view class="doc">
+  <view class="doc__title">{{docTitle}}</view>
+  <view class="doc__meta">
+    <text>{{updatedAt}}</text>
+    <text>{{effectiveAt}}</text>
+  </view>
+  <view class="doc__intro">
+    <view class="doc__para" wx:for="{{intro}}" wx:key="*this">{{item}}</view>
+  </view>
+  <view class="doc__section" wx:for="{{sections}}" wx:key="heading">
+    <view class="doc__heading">{{item.heading}}</view>
+    <view class="doc__para" wx:for="{{item.paragraphs}}" wx:for-item="para" wx:key="*this">{{para}}</view>
+  </view>
+</view>

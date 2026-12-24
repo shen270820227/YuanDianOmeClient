@@ -2,53 +2,87 @@ const ome = require('../../utils/ome');
 const api = require('../../api/ome');
 const sync = require('../../utils/sync');
 
+const SMS_SCENE_REGISTER = 5;
+const SMS_COOLDOWN_SECONDS = 60;
+
 Page({
   data: {
     statusBarHeight: 20,
     navBarHeight: 44,
-    name: '',
     phone: '',
-    password: '',
-    confirm: '',
+    code: '',
     agreed: false,
-    showPassword: false,
-    showConfirm: false,
+    smsSending: false,
+    smsCooldown: 0,
+    smsText: '获取验证码',
   },
 
   onLoad() {
     this.setData(ome.navMetrics());
   },
 
-  onBack() {
-    wx.navigateBack();
+  onUnload() {
+    this.clearSmsTimer();
   },
 
-  onName(e) {
-    this.setData({ name: e.detail.value });
+  clearSmsTimer() {
+    if (this.smsTimer) {
+      clearInterval(this.smsTimer);
+      this.smsTimer = null;
+    }
+  },
+
+  onBack() {
+    wx.navigateBack();
   },
 
   onPhone(e) {
     this.setData({ phone: e.detail.value });
   },
 
-  onPassword(e) {
-    this.setData({ password: e.detail.value });
-  },
-
-  onConfirm(e) {
-    this.setData({ confirm: e.detail.value });
-  },
-
-  onTogglePassword() {
-    this.setData({ showPassword: !this.data.showPassword });
-  },
-
-  onToggleConfirm() {
-    this.setData({ showConfirm: !this.data.showConfirm });
+  onCode(e) {
+    this.setData({ code: e.detail.value });
   },
 
   onToggleAgree() {
     this.setData({ agreed: !this.data.agreed });
+  },
+
+  onTerms(e) {
+    const type = e.currentTarget.dataset.type === 'privacy' ? 'privacy' : 'terms';
+    wx.navigateTo({ url: `/pages/agreement/index?type=${type}` });
+  },
+
+  onSendCode() {
+    if (this.data.smsSending || this.data.smsCooldown > 0) return;
+    const phone = String(this.data.phone || '').trim();
+    if (!ome.isPhone(phone)) return ome.toast('请输入正确的手机号');
+    this.setData({ smsSending: true, smsText: '发送中...' });
+    api
+      .sendSmsCode(phone, SMS_SCENE_REGISTER)
+      .then(() => {
+        ome.toast('验证码已发送');
+        this.startSmsCooldown();
+      })
+      .catch((err) => {
+        this.setData({ smsSending: false, smsText: '获取验证码' });
+        ome.toast(typeof err === 'string' ? err : '验证码发送失败，请重试');
+      });
+  },
+
+  startSmsCooldown() {
+    this.clearSmsTimer();
+    let left = SMS_COOLDOWN_SECONDS;
+    this.setData({ smsSending: false, smsCooldown: left, smsText: `${left}s 后重新获取` });
+    this.smsTimer = setInterval(() => {
+      left -= 1;
+      if (left <= 0) {
+        this.clearSmsTimer();
+        this.setData({ smsCooldown: 0, smsText: '重新获取' });
+        return;
+      }
+      this.setData({ smsCooldown: left, smsText: `${left}s 后重新获取` });
+    }, 1000);
   },
 
   onLogin() {
@@ -56,18 +90,14 @@ Page({
   },
 
   onSubmit() {
-    const nickname = String(this.data.name || '').trim();
     const phone = String(this.data.phone || '').trim();
-    const password = this.data.password || '';
-    const confirm = this.data.confirm || '';
-    if (!this.data.agreed) return ome.toast('请先同意用户协议');
-    if (!nickname) return ome.toast('请输入昵称');
+    const code = String(this.data.code || '').trim();
     if (!ome.isPhone(phone)) return ome.toast('请输入正确的手机号');
-    if (password.length < 6) return ome.toast('密码至少 6 位');
-    if (password !== confirm) return ome.toast('两次输入的密码不一致');
+    if (!/^\d{4,6}$/.test(code)) return ome.toast('请输入正确的验证码');
+    if (!this.data.agreed) return ome.toast('请先同意用户协议');
     wx.showLoading({ title: '注册中' });
     api
-      .register(phone, password, nickname)
+      .register(phone, code)
       .then(() => sync.afterLogin())
       .then(() => {
         wx.hideLoading();

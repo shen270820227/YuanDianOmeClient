@@ -1,6 +1,7 @@
 Component({
   data: {
     value: 'home',
+    hidden: false,
     list: [
       { value: 'home', label: '首页', icon: '/static/ome/home.png', iconOn: '/static/ome/home-on.png' },
       { value: 'space', label: '空间', icon: '/static/ome/space.png', iconOn: '/static/ome/space-on.png' },

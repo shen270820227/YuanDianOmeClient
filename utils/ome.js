@@ -1115,67 +1115,46 @@ function currentRoute() {
   }
 }
 
-function openLoginPage() {
-  const route = currentRoute();
-  if (route === 'pages/login/login' || route === 'pages/register/index') return;
-  const url = '/pages/login/login';
-  const go = () => {
-    wx.navigateTo({
-      url,
-      fail: () => {
-        setTimeout(() => {
-          wx.navigateTo({ url });
-        }, 80);
-      },
-    });
-  };
+// 统一在“我的”页底部弹出登录弹层，不再展示独立登录页
+function openLoginSheet() {
+  const app = typeof getApp === 'function' ? getApp() : null;
+  if (app && app.globalData) {
+    app.globalData.loginPromptSkipped = false;
+    app.globalData.forceLoginSheet = true;
+  }
   try {
     wx.hideToast();
   } catch (err) {
     // ignore
   }
-  go();
+  wx.switchTab({
+    url: '/pages/my/index',
+    fail: () => {
+      wx.reLaunch({ url: '/pages/my/index' });
+    },
+  });
+}
+
+function openLoginPage() {
+  const route = currentRoute();
+  if (route === 'pages/my/index') return;
+  openLoginSheet();
 }
 
 let loginRedirecting = false;
 
-// 受保护页面专用：未登录时直接替换当前页面为登录页，避免停留在受保护页面或返回后仍可访问
+// 受保护页面专用：未登录时切到“我的”页并弹出登录弹层，避免停留在受保护页面
 function guardLogin() {
   if (isLoggedIn()) return true;
   clearSessionData();
   const route = currentRoute();
-  if (route === 'pages/login/login' || route === 'pages/register/index') return true;
+  if (route === 'pages/my/index' || route === 'pages/register/index') return true;
   if (loginRedirecting) return false;
   loginRedirecting = true;
-  const reset = () => {
-    setTimeout(() => {
-      loginRedirecting = false;
-    }, 600);
-  };
-  try {
-    wx.hideToast();
-  } catch (err) {
-    // ignore
-  }
-  const isTabPage = route === 'pages/home/index' || route === 'pages/space/index' || route === 'pages/my/index';
-  if (isTabPage) {
-    wx.reLaunch({
-      url: '/pages/login/login',
-      success: reset,
-      fail: () => {
-        loginRedirecting = false;
-      },
-    });
-    return false;
-  }
-  wx.redirectTo({
-    url: '/pages/login/login',
-    success: reset,
-    fail: () => {
-      loginRedirecting = false;
-      wx.reLaunch({ url: '/pages/login/login' });
-    },
-  });
+  setTimeout(() => {
+    loginRedirecting = false;
+  }, 600);
+  openLoginSheet();
   return false;
 }
 
@@ -1349,6 +1328,7 @@ module.exports = {
   clearSessionData,
   requireLogin,
   guardLogin,
+  openLoginSheet,
   statusBarHeight,
   navRightPad,
   navMetrics,

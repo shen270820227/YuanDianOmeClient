@@ -161,3 +161,366 @@
   color: #e34d59;
   font-size: 30rpx;
 }
+
+/* 底部登录弹层 */
+.ls {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 900;
+}
+
+.ls__mask {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.ls__sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 56rpx 56rpx calc(40rpx + env(safe-area-inset-bottom));
+  border-radius: 44rpx 44rpx 0 0;
+  background: linear-gradient(180deg, #eaf2ff 0%, #ffffff 34%);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.ls__sheet::before {
+  content: '';
+  position: absolute;
+  right: -140rpx;
+  top: -100rpx;
+  width: 480rpx;
+  height: 480rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(47, 107, 255, 0.14) 0%, rgba(47, 107, 255, 0) 70%);
+  pointer-events: none;
+}
+
+.ls__top {
+  position: absolute;
+  right: 48rpx;
+  top: 32rpx;
+  z-index: 2;
+  padding: 8rpx 4rpx;
+  color: #2f6bff;
+  font-size: 26rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.ls__logo {
+  position: relative;
+  width: 144rpx;
+  height: 144rpx;
+  margin: 0 auto;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 0 0 8rpx rgba(255, 255, 255, 0.85), 0 12rpx 28rpx rgba(47, 107, 255, 0.16);
+}
+
+.ls__logo image {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ls__title {
+  position: relative;
+  margin-top: 30rpx;
+  margin-bottom: 44rpx;
+  text-align: center;
+  color: rgba(0, 0, 0, 0.92);
+  font-size: 46rpx;
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.ls__title--phone {
+  margin-top: 8rpx;
+  margin-bottom: 0;
+}
+
+.ls__sub {
+  position: relative;
+  margin-top: 12rpx;
+  margin-bottom: 44rpx;
+  text-align: center;
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 26rpx;
+  line-height: 1.4;
+}
+
+.ls__primary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 96rpx;
+  margin-top: 24rpx;
+  border-radius: 999rpx;
+  background: #07c160;
+  color: #fff;
+  font-size: 32rpx;
+  font-weight: 650;
+  box-shadow: 0 12rpx 24rpx rgba(7, 193, 96, 0.22);
+}
+
+.ls__primary:active {
+  background: #06ad56;
+}
+
+.ls__primary--phone {
+  width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+  padding: 0;
+  border: none;
+  line-height: 96rpx;
+  box-sizing: border-box;
+}
+
+.ls__primary--phone::after {
+  border: none;
+}
+
+.ls__primary.is-loading {
+  opacity: 0.72;
+}
+
+.ls__wechat-icon {
+  position: relative;
+  width: 48rpx;
+  height: 42rpx;
+  margin-right: 14rpx;
+  flex-shrink: 0;
+}
+
+.ls__bubble {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.ls__bubble::before,
+.ls__bubble::after {
+  content: '';
+  position: absolute;
+  top: 44%;
+  width: 6rpx;
+  height: 6rpx;
+  border-radius: 50%;
+  background: #07c160;
+}
+
+.ls__bubble--lg {
+  left: 0;
+  top: 0;
+  width: 34rpx;
+  height: 28rpx;
+}
+
+.ls__bubble--lg::before {
+  left: 8rpx;
+}
+
+.ls__bubble--lg::after {
+  right: 8rpx;
+}
+
+.ls__bubble--sm {
+  right: 0;
+  bottom: 0;
+  width: 26rpx;
+  height: 22rpx;
+  border: 3rpx solid #07c160;
+  box-sizing: border-box;
+}
+
+.ls__bubble--sm::before,
+.ls__bubble--sm::after {
+  width: 5rpx;
+  height: 5rpx;
+}
+
+.ls__bubble--sm::before {
+  left: 5rpx;
+}
+
+.ls__bubble--sm::after {
+  right: 5rpx;
+}
+
+.ls__skip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 92rpx;
+  margin-top: 24rpx;
+  border-radius: 999rpx;
+  border: 2rpx solid rgba(0, 0, 0, 0.2);
+  background: #fff;
+  color: rgba(0, 0, 0, 0.72);
+  font-size: 32rpx;
+  font-weight: 600;
+  box-sizing: border-box;
+}
+
+.ls__skip:active {
+  background: #f5f6f8;
+}
+
+.ls__field {
+  position: relative;
+  display: block;
+  margin-bottom: 24rpx;
+  padding: 18rpx 24rpx;
+  border-radius: 24rpx;
+  background: #f5f6f8;
+}
+
+.ls__field input {
+  width: 100%;
+  height: 64rpx;
+  font-size: 30rpx;
+}
+
+.ls__password {
+  display: flex;
+  align-items: center;
+  height: 64rpx;
+}
+
+.ls__password-input {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  height: 64rpx;
+  font-size: 30rpx;
+}
+
+.ls__eye {
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ls__eye-icon {
+  width: 40rpx;
+  height: 40rpx;
+}
+
+.ls__code {
+  display: flex;
+  align-items: center;
+  height: 64rpx;
+}
+
+.ls__code-input {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  height: 64rpx;
+  font-size: 30rpx;
+}
+
+.ls__code-btn {
+  flex-shrink: 0;
+  min-width: 176rpx;
+  height: 56rpx;
+  padding: 0 22rpx;
+  margin-left: 16rpx;
+  border-radius: 999rpx;
+  background: rgba(47, 107, 255, 0.12);
+  color: #2f6bff;
+  font-size: 24rpx;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.ls__code-btn.is-disabled {
+  background: rgba(0, 0, 0, 0.05);
+  color: rgba(0, 0, 0, 0.32);
+}
+
+.ls__agree {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14rpx;
+  margin-top: 36rpx;
+  padding: 0 24rpx;
+  box-sizing: border-box;
+}
+
+.ls__check {
+  width: 32rpx;
+  height: 32rpx;
+  margin-top: 4rpx;
+  border-radius: 50%;
+  border: 2rpx solid rgba(0, 0, 0, 0.28);
+  flex-shrink: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ls__check.is-on {
+  background: #2f6bff;
+  border-color: #2f6bff;
+}
+
+.ls__tick {
+  width: 10rpx;
+  height: 16rpx;
+  margin-top: -4rpx;
+  border-right: 4rpx solid #fff;
+  border-bottom: 4rpx solid #fff;
+  transform: rotate(45deg);
+  box-sizing: border-box;
+}
+
+.ls__agree-text {
+  flex: 1;
+  color: rgba(0, 0, 0, 0.5);
+  font-size: 23rpx;
+  line-height: 1.65;
+}
+
+.ls__link {
+  color: #2f6bff;
+  font-weight: 600;
+}
+
+.ls__switch {
+  position: relative;
+  margin-top: 28rpx;
+  padding: 8rpx 0;
+  text-align: center;
+  color: rgba(0, 0, 0, 0.42);
+  font-size: 24rpx;
+  line-height: 1.4;
+}
+
+.ls__switch-link {
+  color: #2f6bff;
+  font-weight: 600;
+}

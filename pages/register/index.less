@@ -66,15 +66,9 @@
 .auth__field {
   display: block;
   margin-bottom: 24rpx;
-  padding: 16rpx 24rpx 8rpx;
+  padding: 18rpx 24rpx;
   border-radius: 24rpx;
   background: #f5f6f8;
-}
-
-.auth__field text {
-  display: block;
-  color: rgba(0, 0, 0, 0.42);
-  font-size: 22rpx;
 }
 
 .auth__field input {
@@ -111,21 +105,59 @@
   height: 40rpx;
 }
 
-.auth__agree {
+.auth__code {
   display: flex;
   align-items: center;
-  gap: 12rpx;
-  margin: 12rpx 0 36rpx;
-  color: rgba(0, 0, 0, 0.45);
+  height: 64rpx;
+}
+
+.auth__code-input {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  height: 64rpx;
+  font-size: 30rpx;
+}
+
+.auth__code-btn {
+  flex-shrink: 0;
+  min-width: 176rpx;
+  height: 56rpx;
+  padding: 0 22rpx;
+  margin-left: 16rpx;
+  border-radius: 999rpx;
+  background: rgba(47, 107, 255, 0.12);
+  color: #2f6bff;
   font-size: 24rpx;
-  line-height: 1.4;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.auth__code-btn.is-disabled {
+  background: rgba(0, 0, 0, 0.05);
+  color: rgba(0, 0, 0, 0.32);
+}
+
+.auth__agree {
+  display: flex;
+  align-items: flex-start;
+  gap: 14rpx;
+  margin: 12rpx 0 36rpx;
+  padding: 0 24rpx;
+  box-sizing: border-box;
 }
 
 .auth__check {
-  width: 28rpx;
-  height: 28rpx;
-  border-radius: 6rpx;
-  border: 1px solid rgba(0, 0, 0, 0.25);
+  width: 32rpx;
+  height: 32rpx;
+  margin-top: 4rpx;
+  border-radius: 50%;
+  border: 2rpx solid rgba(0, 0, 0, 0.28);
   flex-shrink: 0;
   box-sizing: border-box;
   display: flex;
@@ -146,6 +178,18 @@
   border-bottom: 4rpx solid #fff;
   transform: rotate(45deg);
   box-sizing: border-box;
+}
+
+.auth__agree-text {
+  flex: 1;
+  color: rgba(0, 0, 0, 0.5);
+  font-size: 23rpx;
+  line-height: 1.65;
+}
+
+.auth__link {
+  color: #2f6bff;
+  font-weight: 600;
 }
 
 .auth__btn {

@@ -4,8 +4,12 @@ function login(mobile, password) {
   return request({ url: '/member/auth/login', method: 'POST', data: { mobile, password }, auth: false });
 }
 
-function register(mobile, password, nickname) {
-  return request({ url: '/member/auth/register', method: 'POST', data: { mobile, password, nickname }, auth: false });
+function register(mobile, code) {
+  return request({ url: '/member/auth/register', method: 'POST', data: { mobile, code }, auth: false });
+}
+
+function smsLogin(mobile, code) {
+  return request({ url: '/member/auth/sms-login', method: 'POST', data: { mobile, code }, auth: false });
 }
 
 function logout() {

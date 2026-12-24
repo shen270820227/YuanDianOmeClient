@@ -100,13 +100,10 @@ Page({
   },
 
   onLogout() {
-    // 先清理本地会话并立即跳转，服务端登出请求异步兜底
+    // 先清理本地会话并回到“我的”页弹出登录弹层，服务端登出请求异步兜底
     api.logout();
     ome.logout();
-    wx.reLaunch({
-      url: '/pages/login/login',
-      fail: () => wx.switchTab({ url: '/pages/my/index' }),
-    });
+    ome.openLoginSheet();
   },
 
   saveRemote(patch, payload) {

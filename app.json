@@ -91,6 +91,11 @@
       "root": "pages/help",
       "name": "help",
       "pages": ["index"]
+    },
+    {
+      "root": "pages/agreement",
+      "name": "agreement",
+      "pages": ["index"]
     }
   ],
   "window": {

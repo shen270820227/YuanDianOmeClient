@@ -13,12 +13,40 @@ function login(mobile, password) {
   });
 }
 
-function register(mobile, password, nickname) {
+// 微信小程序登录：wx.login 获取 loginCode，后端换取 openid 后自动登录/注册
+// phoneCode 为可选的小程序手机号快速验证 code（button open-type="getPhoneNumber" 获取）
+function wechatLogin(loginCode, phoneCode) {
+  const data = { loginCode };
+  if (phoneCode) data.phoneCode = phoneCode;
+  return request({
+    url: '/member/auth/weixin-mini-app-login',
+    method: 'POST',
+    auth: false,
+    data,
+  }).then((result) => {
+    setToken(result.accessToken, result.refreshToken);
+    return result;
+  });
+}
+
+function register(mobile, code) {
   return request({
     url: '/member/auth/register',
     method: 'POST',
     auth: false,
-    data: { mobile, password, nickname },
+    data: { mobile, code },
+  }).then((data) => {
+    setToken(data.accessToken, data.refreshToken);
+    return data;
+  });
+}
+
+function smsLogin(mobile, code) {
+  return request({
+    url: '/member/auth/sms-login',
+    method: 'POST',
+    auth: false,
+    data: { mobile, code },
   }).then((data) => {
     setToken(data.accessToken, data.refreshToken);
     return data;
@@ -248,11 +276,13 @@ function getQuota() {
 
 module.exports = {
   login,
+  wechatLogin,
   register,
   logout,
   getUser,
   updateUser,
   sendSmsCode,
+  smsLogin,
   updateMobile,
   uploadAvatar,
   getAddressList,
