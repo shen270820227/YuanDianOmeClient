@@ -28,6 +28,11 @@ function buildDeviceRows(device, shadow) {
   const isCamera = device.kind === 'camera';
   const room = device.room || (isCamera ? '玄关' : '厨房');
   const s = shadow || {};
+  const online = s.online !== undefined ? !!s.online && device.online !== false : device.online !== false;
+  const rssi = s.wifiRssi;
+  const signal = rssi == null ? null : rssi >= -60 ? '良好' : rssi >= -75 ? '一般' : '较差';
+  const wifiPrefix = device.wifiSsid ? `${device.wifiSsid} · ` : `${room} 2.4G · `;
+  const wifiValue = !online ? `${wifiPrefix}离线` : `${wifiPrefix}${signal || device.wifi || '未检测'}`;
   const rows = [
     { label: '设备名称', value: device.name || (isCamera ? '门口摄像头' : '元点 Ome') },
     {
@@ -35,9 +40,9 @@ function buildDeviceRows(device, shadow) {
       value: isCamera ? '元点智能摄像头' : device.fridgeName || ome.modelLabel(ome.getFridgeModel(device.modelId)),
     },
     { label: '摆放位置', value: room },
-    { label: '在线状态', value: (s.online !== undefined ? s.online : device.online !== false) ? '在线' : '离线' },
+    { label: '在线状态', value: online ? '在线' : '离线' },
     { label: '供电', value: s.powerSource === 'battery' ? '电池供电' : device.powerLabel || 'USB 常供电' },
-    { label: 'WiFi', value: device.wifiSsid ? `${device.wifiSsid} · ${device.wifi || '良好'}` : `${room} 2.4G · ${device.wifi || '良好'}` },
+    { label: 'WiFi', value: wifiValue },
     { label: '镜头洁净度', value: s.cameraStatus || device.lens || '洁净' },
   ];
   if (device.sn) rows.push({ label: '设备序列号', value: device.sn });

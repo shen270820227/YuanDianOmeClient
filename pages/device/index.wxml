@@ -8,11 +8,11 @@
     <view class="device-banner">
       <view>
         <view class="device-banner__strong">{{online ? '在线' : '离线'}}</view>
-        <view class="device-banner__sub">{{room}}</view>
+        <view class="device-banner__sub">摆放位置：{{room}}</view>
       </view>
       <view class="device-banner__mid">
         <view class="device-banner__grade">{{grade}}</view>
-        <view class="device-banner__sub">设备状态</view>
+        <view class="device-banner__sub">镜头洁净度</view>
       </view>
       <image class="device-banner__icon" src="{{icon}}" mode="aspectFit" />
     </view>

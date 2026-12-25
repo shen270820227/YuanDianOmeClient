@@ -3,6 +3,16 @@ const api = require('../../api/ome');
 const sync = require('../../utils/sync');
 const { getToken } = require('../../utils/request');
 
+function wifiSummary(shadow, online, device, room) {
+  const prefix = device && device.wifiSsid ? `${device.wifiSsid} · ` : `${room} 2.4G · `;
+  if (!online) return `${prefix}离线`;
+  const rssi = shadow && shadow.wifiRssi;
+  if (rssi == null) return `${prefix}${(device && device.wifi) || '未检测'}`;
+  if (rssi >= -60) return `${prefix}良好`;
+  if (rssi >= -75) return `${prefix}一般`;
+  return `${prefix}较差`;
+}
+
 Page({
   data: {
     id: 'ome-fridge',
@@ -69,8 +79,10 @@ Page({
     const room = device.room || (isCamera ? '玄关' : '厨房');
     const shadow = this.data.shadow;
     const online = shadow && shadow.online !== undefined ? !!shadow.online && device.online !== false : device.online !== false;
-    const lens = (shadow && shadow.cameraStatus) || device.lens || '洁净';
-    const grade = !online ? '离线' : lens !== '洁净' && lens !== '正常' ? '良' : '优';
+    const lens = (shadow && shadow.cameraStatus) || device.lens || '未知';
+    const grade = !online ? '离线'
+      : (!lens || lens === '未知' || lens === '未检测') ? '未知'
+        : (lens === '洁净' || lens === '正常' ? '优' : '良');
     wx.setNavigationBarTitle({ title: name });
     wx.setNavigationBarColor({
       frontColor: '#000000',
@@ -85,7 +97,7 @@ Page({
       icon: isCamera ? '/static/ome/device-camera.png' : '/static/ome/device-ome.png',
       modelName: isCamera ? '元点智能摄像头' : ome.modelLabel(ome.getFridgeModel(device.modelId)),
       grade,
-      wifiText: `${device.wifiSsid ? `${device.wifiSsid} · ` : `${room} 2.4G · `}${device.wifi || '良好'}`,
+      wifiText: wifiSummary(shadow, online, device, room),
       lensText: lens,
       powerLabel: (shadow && shadow.powerSource === 'battery' ? '电池供电' : device.powerLabel) || 'USB 常供电',
       doorLabel: shadow && shadow.doorState === 'open' ? '开启' : shadow && shadow.doorState === 'closed' ? '已关闭' : device.doorLabel || '未知',
