@@ -352,9 +352,9 @@ function connectToHomeWifi(ssid, password) {
     .then(() => connectWifi(ssid, password, cfg.connectTimeout || 20000));
 }
 
-function resolveProvisionUrl() {
+function resolveProvisionUrl(explicitPath) {
   const cfg = provisionConfig();
-  const path = cfg.provisionPath || '/api/wifi';
+  const path = explicitPath || cfg.provisionPath || '/api/wifi';
   if (/^https?:\/\//i.test(path)) return path;
   const base = String(cfg.deviceBaseUrl || 'http://192.168.4.1').replace(/\/+$/, '');
   return base + (path.charAt(0) === '/' ? path : `/${path}`);
@@ -409,6 +409,53 @@ function sendWifiToDevice(payload) {
   });
 }
 
+// 手机已连上设备热点后，读取板端扫描到的 2.4GHz WiFi 列表，供用户选择家庭 WiFi。
+function getBoardWifiList() {
+  const cfg = provisionConfig();
+  return new Promise((resolve, reject) => {
+    wx.request({
+      url: resolveProvisionUrl('/api/scan'),
+      method: 'GET',
+      timeout: cfg.requestTimeout || 8000,
+      success: (res) => {
+        const statusCode = res.statusCode || 0;
+        const body = res.data && typeof res.data === 'object' ? res.data : {};
+        if (!requestSuccess(statusCode, body)) {
+          const message = body.message || body.msg || `设备返回异常（${statusCode}）`;
+          reject(makeError(message, body.code || statusCode));
+          return;
+        }
+        const rawList = Array.isArray(body.networks) ? body.networks : [];
+        const found = {};
+        rawList.forEach((item) => {
+          const ssid = item && typeof item.ssid === 'string' ? item.ssid : '';
+          if (!ssid || isDeviceAp(ssid)) return;
+          const parsed = Number(item.signal_dbm);
+          const signalDbm = Number.isFinite(parsed) ? parsed : -999;
+          if (!found[ssid] || signalDbm > found[ssid].signalDbm) {
+            found[ssid] = {
+              ssid,
+              signalDbm,
+              signalText: signalText(signalDbm),
+              channel: item.channel,
+            };
+          }
+        });
+        resolve(Object.keys(found)
+          .map((ssid) => found[ssid])
+          .sort((a, b) => b.signalDbm - a.signalDbm));
+      },
+      fail: (err) => {
+        const raw = (err && err.errMsg) || '';
+        const message = /timeout/i.test(raw)
+          ? '读取设备扫描的 WiFi 超时，请保持连接设备热点后重试'
+          : '无法读取设备扫描到的 WiFi，请确认手机仍连接设备热点后重试';
+        reject(makeError(message, 'DEVICE_UNREACHABLE'));
+      },
+    });
+  });
+}
+
 function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -424,6 +471,7 @@ module.exports = {
   connectToDeviceAp,
   connectToHomeWifi,
   sendWifiToDevice,
+  getBoardWifiList,
   wait,
   formatWifiError,
 };

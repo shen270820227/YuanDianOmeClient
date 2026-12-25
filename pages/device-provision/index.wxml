@@ -1,5 +1,5 @@
 <view class="prov-page">
-  <!-- 填写家庭 WiFi -->
+  <!-- 连接设备热点并选择扫描到的家庭 WiFi -->
   <block wx:if="{{phase === 'form'}}">
     <view class="prov-card prov-device">
       <view class="prov-device__badge">
@@ -12,54 +12,76 @@
       <view class="prov-device__tag">已发现</view>
     </view>
 
-    <view class="prov-tip">
-      请确认设备已开机并处于待配网状态，准备好家里的 WiFi 名称和密码（仅支持 2.4GHz）。
-    </view>
+    <block wx:if="{{loadingWifi}}">
+      <view class="prov-wifi-loading">
+        <view class="prov-spinner prov-spinner--small">
+          <view class="prov-spinner__ring"></view>
+          <view class="prov-spinner__core"></view>
+        </view>
+        <view class="prov-wifi-loading__title">正在连接设备热点</view>
+        <view class="prov-wifi-loading__desc">连接成功后会自动读取设备扫描到的 WiFi</view>
+      </view>
+    </block>
 
-    <view class="prov-card prov-form">
-      <view class="prov-field">
-        <view class="prov-field__label">家庭 WiFi 名称</view>
-        <view class="prov-field__box">
-          <input
-            class="prov-field__input"
-            value="{{homeWifiSsid}}"
-            placeholder="请输入家里 WiFi 名称"
-            placeholder-class="prov-field__placeholder"
-            maxlength="32"
-            bindinput="onSsidInput"
-            confirm-type="next"
-          />
-          <view class="prov-field__clear" wx:if="{{homeWifiSsid}}" bindtap="onClearSsid">
-            <text class="prov-field__clear-icon">×</text>
+    <block wx:elif="{{wifiListError}}">
+      <view class="prov-tip prov-tip--error">{{wifiListError}}</view>
+      <view class="prov-footer">
+        <view class="prov-primary" bindtap="onReloadWifi">重新获取 WiFi 列表</view>
+        <view class="prov-link" bindtap="onBackToScan">返回重新选择设备</view>
+      </view>
+    </block>
+
+    <block wx:else>
+      <view class="prov-tip">请选择要接入的家庭 WiFi（仅支持 2.4GHz）。</view>
+
+      <view class="prov-card prov-wifi-card">
+        <view class="prov-wifi-card__head">
+          <view class="prov-field__label">附近的 WiFi</view>
+          <view class="prov-wifi-refresh" bindtap="onReloadWifi">重新获取</view>
+        </view>
+        <scroll-view scroll-y class="prov-wifi-scroll">
+          <view
+            wx:for="{{wifiNetworks}}"
+            wx:key="ssid"
+            class="prov-wifi-item {{homeWifiSsid === item.ssid ? 'is-selected' : ''}}"
+            data-ssid="{{item.ssid}}"
+            bindtap="onPickHomeWifi"
+          >
+            <view class="prov-wifi-item__main">
+              <view class="prov-wifi-item__name">{{item.ssid}}</view>
+              <view class="prov-wifi-item__meta">{{item.signalText}} · 信道 {{item.channel}}</view>
+            </view>
+            <view class="prov-wifi-item__check">{{homeWifiSsid === item.ssid ? '✓' : ''}}</view>
+          </view>
+        </scroll-view>
+      </view>
+
+      <view class="prov-card prov-form" wx:if="{{homeWifiSsid}}">
+        <view class="prov-field">
+          <view class="prov-field__label">已选择：{{homeWifiSsid}}</view>
+          <view class="prov-field__box">
+            <input
+              class="prov-field__input"
+              value="{{homeWifiPassword}}"
+              password="{{!showPassword}}"
+              placeholder="请输入该 WiFi 的密码"
+              placeholder-class="prov-field__placeholder"
+              maxlength="63"
+              bindinput="onPasswordInput"
+              confirm-type="done"
+              bindconfirm="onStart"
+            />
+            <view class="prov-field__toggle" bindtap="onTogglePassword">{{showPassword ? '隐藏' : '显示'}}</view>
           </view>
         </view>
+        <view class="prov-note">配网时手机会先连接设备热点，成功后再自动切回家庭 WiFi</view>
       </view>
 
-      <view class="prov-field">
-        <view class="prov-field__label">WiFi 密码</view>
-        <view class="prov-field__box">
-          <input
-            class="prov-field__input"
-            value="{{homeWifiPassword}}"
-            password="{{!showPassword}}"
-            placeholder="请输入 WiFi 密码"
-            placeholder-class="prov-field__placeholder"
-            maxlength="63"
-            bindinput="onPasswordInput"
-            confirm-type="done"
-            bindconfirm="onStart"
-          />
-          <view class="prov-field__toggle" bindtap="onTogglePassword">{{showPassword ? '隐藏' : '显示'}}</view>
-        </view>
+      <view class="prov-footer">
+        <view class="prov-primary {{homeWifiSsid && !submitting ? '' : 'is-disabled'}}" bindtap="onStart">开始配网</view>
+        <view class="prov-link" bindtap="onBackToScan">返回重新选择设备</view>
       </view>
-
-      <view class="prov-note">配网过程中手机会先连接设备热点，成功后再切回家庭 WiFi</view>
-    </view>
-
-    <view class="prov-footer">
-      <view class="prov-primary {{submitting ? 'is-disabled' : ''}}" bindtap="onStart">开始配网</view>
-      <view class="prov-link" bindtap="onBackToScan">重新扫描设备</view>
-    </view>
+    </block>
   </block>
 
   <!-- 配网进行中 -->

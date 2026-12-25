@@ -13,6 +13,8 @@ const config = {
     apPrefixes: ['YuanDianOme-', 'Ome-'],
     // 设备热点密码；硬件热点为开放热点时留空
     apPassword: '',
+    // iOS 不能在小程序内枚举附近热点，用固定设备热点名直接 wx.connectWifi
+    defaultBoardSsid: 'YuanDianOme-0001',
     // 设备热点内的配网服务地址与接口路径
     // 请求体：{ ssid, password, sn }，响应：{ code: 0, data: { sn } }
     // 注意：正式版小程序请求非 HTTPS 域名 / IP 受微信域名校验限制，

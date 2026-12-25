@@ -1,6 +1,7 @@
 const ome = require('../../utils/ome');
 const provision = require('../../utils/provision');
 const { getToken } = require('../../utils/request');
+const config = require('../../config');
 
 function safeDecode(value) {
   if (!value) return '';
@@ -19,6 +20,7 @@ Page({
     hasScanned: false,
     autoDiscover: true,
     isIos: false,
+    defaultBoardSsid: '',
     scannedDevices: [],
     scanError: '',
     defaultHomeName: '',
@@ -72,6 +74,7 @@ Page({
     this.prevAutoDiscover = autoDiscover;
     this.setData({
       isIos: provision.isIOS(),
+      defaultBoardSsid: (config.provision && config.provision.defaultBoardSsid) || 'YuanDianOme-0001',
       autoDiscover,
       defaultHomeName: selection.homeMode === 'preset' ? selection.homeName : '',
       homeOptions,
@@ -198,6 +201,31 @@ Page({
   onRescan() {
     this.autoScanned = true;
     this.startScan();
+  },
+
+  // iOS 不能在小程序里枚举附近热点；使用固定设备热点名直接连接，再检测当前连接的 WiFi。
+  onConnectDefaultBoard() {
+    if (this.scanPending || this.connectingBoard) return;
+    const ssid = this.data.defaultBoardSsid;
+    if (!ssid) return;
+    this.autoScanned = true;
+    this.connectingBoard = true;
+    this.scanPending = true;
+    this.setData({ scanning: true, scannedDevices: [], scanError: '', hasScanned: false });
+    provision
+      .connectToDeviceAp(ssid)
+      .then(() => {
+        this.connectingBoard = false;
+        this.scanPending = false;
+        this.startScan();
+      })
+      .catch((err) => {
+        this.connectingBoard = false;
+        this.scanPending = false;
+        const message = (err && err.message) || '连接设备热点失败，请重试';
+        this.setData({ scanning: false, hasScanned: true, scannedDevices: [], scanError: message });
+        if (err && err.code === 'LOCATION_DENIED') this.showLocationGuide();
+      });
   },
 
   onOpenSettings() {

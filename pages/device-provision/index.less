@@ -376,3 +376,128 @@ page {
   font-weight: 600;
   word-break: break-all;
 }
+
+.prov-spinner--small {
+  width: 96rpx;
+  height: 96rpx;
+}
+
+.prov-spinner--small .prov-spinner__core {
+  width: 24rpx;
+  height: 24rpx;
+  margin: -12rpx 0 0 -12rpx;
+}
+
+.prov-wifi-loading {
+  margin-top: 24rpx;
+  padding: 56rpx 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 28rpx;
+  background: #fff;
+  box-shadow: 0 10rpx 30rpx rgba(20, 16, 12, 0.05);
+}
+
+.prov-wifi-loading__title {
+  margin-top: 28rpx;
+  font-size: 32rpx;
+  font-weight: 650;
+  color: rgba(28, 22, 16, 0.94);
+}
+
+.prov-wifi-loading__desc {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: rgba(28, 22, 16, 0.48);
+}
+
+.prov-tip--error {
+  padding: 28rpx;
+  border-radius: 24rpx;
+  background: #fdeceb;
+  color: #c4493f;
+  font-size: 28rpx;
+}
+
+.prov-wifi-card {
+  margin-top: 24rpx;
+  padding: 28rpx 28rpx 12rpx;
+}
+
+.prov-wifi-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.prov-wifi-card__head .prov-field__label {
+  margin-bottom: 0;
+}
+
+.prov-wifi-refresh {
+  padding: 8rpx 0 8rpx 24rpx;
+  font-size: 26rpx;
+  color: #2f6bff;
+}
+
+.prov-wifi-scroll {
+  max-height: 440rpx;
+  margin-top: 16rpx;
+}
+
+.prov-wifi-item {
+  display: flex;
+  align-items: center;
+  padding: 22rpx 16rpx;
+  border-radius: 20rpx;
+}
+
+.prov-wifi-item + .prov-wifi-item {
+  margin-top: 4rpx;
+}
+
+.prov-wifi-item.is-selected {
+  background: rgba(47, 107, 255, 0.08);
+}
+
+.prov-wifi-item__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.prov-wifi-item__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: rgba(28, 22, 16, 0.92);
+}
+
+.prov-wifi-item__meta {
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  color: rgba(28, 22, 16, 0.46);
+}
+
+.prov-wifi-item__check {
+  flex-shrink: 0;
+  width: 44rpx;
+  height: 44rpx;
+  margin-left: 20rpx;
+  border: 2rpx solid #d5dbe6;
+  border-radius: 50%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #fff;
+}
+
+.prov-wifi-item.is-selected .prov-wifi-item__check {
+  border-color: #2f6bff;
+  background: #2f6bff;
+}
