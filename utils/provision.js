@@ -139,9 +139,9 @@ function signalText(strength) {
   return '信号较弱';
 }
 
-// iOS 上 wx.getWifiList 会跳转到系统设置里的微信页面，
-// 需要用户手动进入「无线局域网」后系统才会回调 onGetWifiList，因此要等更久
-const IOS_WIFI_LIST_TIMEOUT = 60000;
+// iOS 上 wx.getWifiList 只会跳到系统设置里的微信权限页，现代 iOS 没有可枚举
+// 附近 WiFi 的入口；iOS 不使用此路径，只能读取当前已连接的 WiFi。
+const IOS_WIFI_LIST_TIMEOUT = 45000;
 const ANDROID_WIFI_LIST_TIMEOUT = 15000;
 
 let activeScan = null;
@@ -156,9 +156,7 @@ function cancelScan() {
   cancelActiveScan();
 }
 
-// acceptList: 可选。返回 false 时忽略这次回调继续等待（iOS 会先给出空/旧列表，
-// 进入系统“无线局域网”页扫描到设备后才推包含目标的列表）。
-function getWifiListRaw(timeout, acceptList) {
+function getWifiListRaw(timeout) {
   return new Promise((resolve, reject) => {
     let settled = false;
     let timer = 0;
@@ -187,11 +185,7 @@ function getWifiListRaw(timeout, acceptList) {
       cancel: () => finish(makeError('已取消扫描', 'CANCELLED')),
     };
     activeScan = task;
-    handler = (res) => {
-      const list = (res && res.wifiList) || [];
-      if (typeof acceptList === 'function' && !acceptList(list)) return;
-      finish(null, list);
-    };
+    handler = (res) => finish(null, (res && res.wifiList) || []);
     if (typeof wx.onGetWifiList === 'function') wx.onGetWifiList(handler);
     wx.getWifiList({
       success: () => {},
@@ -249,17 +243,15 @@ function detectConnectedDeviceAp() {
 }
 
 // 扫描附近 WiFi，只返回符合设备热点前缀的 SSID。
-// Android 直接返回；iOS 会按微信规则跳到系统设置里的微信无线局域网页，用户进入该页后
-// 通过 onGetWifiList 收到列表。设备热点名按前缀匹配，不依赖固定的 SSID。
+// Android 可直接枚举；iOS 受系统限制只能检测当前已连接的设备热点。
+// 设备热点名按前缀匹配，不依赖固定的 SSID。
 function scanDeviceAps() {
   cancelActiveScan();
+  if (isIOS()) return detectConnectedDeviceAp();
   return ensurePrivacyAuth()
     .then(ensureLocationAuth)
     .then(startWifi)
-    .then(() => getWifiListRaw(
-      isIOS() ? IOS_WIFI_LIST_TIMEOUT : ANDROID_WIFI_LIST_TIMEOUT,
-      isIOS() ? (list) => list.some((item) => item && isDeviceAp(item.SSID)) : null,
-    ))
+    .then(() => getWifiListRaw(ANDROID_WIFI_LIST_TIMEOUT))
     .then((list) => {
       const found = {};
       (list || []).forEach((item) => {
