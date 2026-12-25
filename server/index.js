@@ -3,6 +3,7 @@ const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const videoRoutes = require('./routes/videos');
+const liveRoutes = require('./routes/live');
 const videoStore = require('./services/videoStore');
 
 const PORT = process.env.PORT || 3000;
@@ -32,6 +33,7 @@ app.get('/api/keyframes/:name', (req, res) => {
 });
 
 app.use('/api/videos', videoRoutes);
+app.use('/api/live', liveRoutes);
 
 /** 简易回看页 */
 app.get('/watch/:id', (req, res) => {
@@ -45,4 +47,7 @@ app.listen(PORT, () => {
   console.log(`回看列表: http://localhost:${PORT}/`);
   // eslint-disable-next-line no-console
   console.log(`第三方上传: POST /api/videos/upload 或 PUT /api/videos/stream`);
+  // eslint-disable-next-line no-console
+  console.log(`开门实时流: PUT /api/live/stream?deviceSn=...&sessionId=... -> ${liveRoutes.LIVE_ROOT}`);
+  liveRoutes.startCleanupTimer();
 });
