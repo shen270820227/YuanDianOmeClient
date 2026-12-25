@@ -11,25 +11,25 @@
     <view class="account-cell" data-view="profile" bindtap="onOpen">
       <image class="account-cell__icon" src="/static/ome/icon-profile.png" mode="aspectFit" />
       <text class="account-cell__title">个人信息</text>
-      <text class="account-cell__arrow">›</text>
+      <view class="account-cell__arrow"></view>
     </view>
     <view class="account-cell" data-view="security" bindtap="onOpen">
       <image class="account-cell__icon" src="/static/ome/icon-security.png" mode="aspectFit" />
       <text class="account-cell__title">账号安全</text>
-      <text class="account-cell__arrow">›</text>
+      <view class="account-cell__arrow"></view>
     </view>
     <view class="account-cell" data-view="realname" bindtap="onOpen">
       <image class="account-cell__icon" src="/static/ome/icon-realname.png" mode="aspectFit" />
       <text class="account-cell__title">实名认证</text>
       <text class="account-cell__value">{{realnameVerified ? '已实名' : '未实名'}}</text>
-      <text class="account-cell__arrow">›</text>
+      <view class="account-cell__arrow"></view>
     </view>
   </view>
   <view class="account-group">
     <view class="account-cell" data-view="about" bindtap="onOpen">
       <image class="account-cell__icon" src="/static/ome/icon-about.png" mode="aspectFit" />
       <text class="account-cell__title">关于</text>
-      <text class="account-cell__arrow">›</text>
+      <view class="account-cell__arrow"></view>
     </view>
   </view>
   <view class="account-logout" bindtap="onLogout">退出账号</view>
@@ -43,42 +43,42 @@
         <image wx:if="{{image}}" src="{{image}}" mode="aspectFill" />
       </view>
       <text class="pinfo-row__value">编辑</text>
-      <text class="pinfo-row__arrow">›</text>
+      <view class="pinfo-row__arrow"></view>
     </view>
   </view>
   <view class="pinfo-group">
     <view class="pinfo-row" bindtap="onName">
       <text class="pinfo-row__label">昵称</text>
       <text class="pinfo-row__value {{name ? '' : 'is-empty'}}">{{name || '未设置'}}</text>
-      <text class="pinfo-row__arrow">›</text>
+      <view class="pinfo-row__arrow"></view>
     </view>
     <view class="pinfo-row" bindtap="onGender">
       <text class="pinfo-row__label">性别</text>
       <text class="pinfo-row__value {{genderText === '未设置' ? 'is-empty' : ''}}">{{genderText}}</text>
-      <text class="pinfo-row__arrow">›</text>
+      <view class="pinfo-row__arrow"></view>
     </view>
     <picker mode="date" value="{{birth}}" bindchange="onBirth">
       <view class="pinfo-row">
         <text class="pinfo-row__label">出生日期</text>
         <text class="pinfo-row__value {{birth ? '' : 'is-empty'}}">{{birthText}}</text>
-        <text class="pinfo-row__arrow">›</text>
+        <view class="pinfo-row__arrow"></view>
       </view>
     </picker>
     <view class="pinfo-row pinfo-row--last" bindtap="onIntroduction">
       <text class="pinfo-row__label">简介</text>
       <text class="pinfo-row__value {{introduction ? '' : 'is-empty'}}">{{introduction || '未设置'}}</text>
-      <text class="pinfo-row__arrow">›</text>
+      <view class="pinfo-row__arrow"></view>
     </view>
   </view>
   <view class="pinfo-group">
     <view class="pinfo-row" data-view="realname" bindtap="onOpen">
       <text class="pinfo-row__label">实名认证</text>
       <text class="pinfo-row__value {{realnameVerified ? '' : 'is-empty'}}">{{realnameVerified ? '已实名' : '未实名'}}</text>
-      <text class="pinfo-row__arrow">›</text>
+      <view class="pinfo-row__arrow"></view>
     </view>
     <view class="pinfo-row pinfo-row--last" data-view="child" bindtap="onOpen">
       <text class="pinfo-row__label">儿童账号</text>
-      <text class="pinfo-row__arrow">›</text>
+      <view class="pinfo-row__arrow"></view>
     </view>
   </view>
 </view>
@@ -90,7 +90,7 @@
       <text>手机号</text>
       <view class="simple-row__right">
         <text>{{phoneText || '未绑定'}}</text>
-        <text class="simple-row__arrow">›</text>
+        <view class="simple-row__arrow"></view>
       </view>
     </view>
     <view class="simple-row"><text>登录设备</text><text>本机</text></view>

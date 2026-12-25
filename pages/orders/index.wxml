@@ -7,15 +7,15 @@
   <view class="order-hub">
     <view class="order-hub__row" data-url="/pages/order-list/index" bindtap="onOpen">
       <text>我的订单</text>
-      <text class="order-hub__arrow">›</text>
+      <view class="order-hub__arrow"></view>
     </view>
     <view class="order-hub__row" data-url="/pages/order-address/index" bindtap="onOpen">
       <text>收货地址</text>
-      <text class="order-hub__arrow">›</text>
+      <view class="order-hub__arrow"></view>
     </view>
     <view class="order-hub__row" data-url="/pages/order-coupon/index" bindtap="onOpen">
       <text>我的优惠券</text>
-      <text class="order-hub__arrow">›</text>
+      <view class="order-hub__arrow"></view>
     </view>
   </view>
 </view>

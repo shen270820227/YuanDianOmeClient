@@ -29,6 +29,10 @@ Page({
     pendingName: '',
     pendingHomeName: '',
     pendingHomeId: '',
+    pendingProvisioned: false,
+    pendingSn: '',
+    pendingDeviceSsid: '',
+    pendingWifiSsid: '',
     submitting: false,
     selected: {},
     skuId: 'white',
@@ -47,9 +51,24 @@ Page({
       const pendingName = safeDecode(query.name) || '冰箱';
       const pendingHomeName = safeDecode(query.homeName) || '我家';
       const pendingHomeId = safeDecode(query.homeId) || '';
+      const pendingDeviceSsid = safeDecode(query.deviceSsid) || '';
+      const pendingSn = safeDecode(query.sn) || pendingDeviceSsid;
+      const pendingWifiSsid = safeDecode(query.wifiSsid) || '';
+      const pendingProvisioned = query.provisioned === '1' || !!pendingSn;
       const selected = ome.selectionFromModel(ome.getFridgeModel('white'));
       this.setData(
-        { id, mode, pendingName, pendingHomeName, pendingHomeId, selected },
+        {
+          id,
+          mode,
+          pendingName,
+          pendingHomeName,
+          pendingHomeId,
+          pendingProvisioned,
+          pendingSn,
+          pendingDeviceSsid,
+          pendingWifiSsid,
+          selected,
+        },
         () => this.refresh(),
       );
       if (getToken()) this.loadServerModels(null);
@@ -232,6 +251,12 @@ Page({
     const createDevice = (modelId) => {
       const payload = { name, homeName, fridge: true, room: '未分配' };
       if (modelId) payload.modelId = modelId;
+      if (this.data.pendingProvisioned) {
+        payload.provisioned = true;
+        if (this.data.pendingWifiSsid) payload.wifiSsid = this.data.pendingWifiSsid;
+        const sn = this.data.pendingSn || this.data.pendingDeviceSsid;
+        if (sn) payload.sn = sn;
+      }
       return api.createDevice(payload);
     };
     const finish = () => {

@@ -90,9 +90,9 @@ Page({
     statusBarHeight: 20,
     navBarHeight: 44,
     navRightPad: 96,
-    activeTab: 'mine',
+    activeTab: '',
     onHomeTab: true,
-    tabs: [{ label: '我家', value: 'mine' }],
+    tabs: [],
     items: [],
     overviewItems: [],
     pendingCount: 0,
@@ -372,7 +372,8 @@ Page({
       if (focusHomeId && tabs.some((tab) => tab.value === focusHomeId)) {
         activeTab = focusHomeId;
       }
-      const onHomeTab = tabs.some((tab) => tab.value === activeTab);
+      // 没有设备时家庭标签为空，仍展示首页空态（暂无冰箱）
+      const onHomeTab = !tabs.length || tabs.some((tab) => tab.value === activeTab);
       ome.setActiveHome(activeTab);
       this.setData({ tabs, activeTab, onHomeTab }, () => {
         this.refresh();

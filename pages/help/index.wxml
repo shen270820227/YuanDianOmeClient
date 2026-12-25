@@ -22,7 +22,10 @@
   <view class="help-block">
     <view class="help-head">
       <view class="help-title">设备问题</view>
-      <view class="help-more" bindtap="onDevices">更多 ›</view>
+      <view class="help-more" bindtap="onDevices">
+        <text>更多</text>
+        <view class="help-more__arrow"></view>
+      </view>
     </view>
     <view class="help-devices" wx:if="{{devices.length}}">
       <view class="help-device" wx:for="{{devices}}" wx:key="id" data-name="{{item.name}}" bindtap="onDeviceTopic">
@@ -73,7 +76,7 @@
     <view class="help-list__row" wx:for="{{allDevices}}" wx:key="id" data-name="{{item.name}}" bindtap="onDeviceTopic">
       <image src="{{item.icon}}" mode="aspectFit" />
       <text class="help-list__name">{{item.name}}{{item.room ? ' · ' + item.room : ''}}</text>
-      <text class="help-list__arrow">›</text>
+      <view class="help-list__arrow"></view>
     </view>
   </view>
   <view class="help-empty" wx:else>还没有设备</view>

@@ -5,8 +5,49 @@
     <view class="add-radar__sweep"></view>
     <view class="add-radar__core"></view>
   </view>
-  <view class="add-status">{{scanning ? '正在扫描附近设备' : '未发现设备'}}</view>
-  <view class="add-rescan" wx:if="{{!scanning}}" bindtap="onRescan">重新扫描</view>
+  <view class="add-status" wx:if="{{scanning}}">{{isIos ? '正在检测设备热点' : '正在扫描附近设备'}}</view>
+  <view class="add-status" wx:elif="{{scannedDevices.length}}">发现 {{scannedDevices.length}} 台待配网设备</view>
+  <view class="add-status" wx:elif="{{!hasScanned}}">自动发现设备已关闭</view>
+  <view class="add-status" wx:else>未发现待配网设备</view>
+  <view class="add-scan-error" wx:if="{{!scanning && scanError}}">{{scanError}}</view>
+
+  <view class="add-ios-guide" wx:if="{{!scanning && isIos && !scannedDevices.length}}">
+    <view class="add-ios-guide__title">请先手动连接设备热点</view>
+    <view class="add-ios-guide__step">1. 打开手机「设置 → 无线局域网」</view>
+    <view class="add-ios-guide__step">2. 连接名称为 Ome-xxxx 或 YuanDianOme-xxxx 的设备 WiFi</view>
+    <view class="add-ios-guide__step">3. 返回本页，点击下方「检测设备热点」</view>
+    <view class="add-ios-guide__btn" bindtap="onRescan">检测设备热点</view>
+  </view>
+
+  <view class="add-rescan" wx:if="{{!scanning && !isIos && hasScanned}}" bindtap="onRescan">重新扫描</view>
+  <view class="add-rescan" wx:if="{{!scanning && !isIos && !hasScanned}}" bindtap="onRescan">开始扫描</view>
+
+  <view class="add-dev-list" wx:if="{{!scanning && scannedDevices.length}}">
+    <view
+      class="add-dev-item"
+      wx:for="{{scannedDevices}}"
+      wx:key="ssid"
+      data-ssid="{{item.ssid}}"
+      bindtap="onPickDevice"
+    >
+      <view class="add-dev-item__icon">
+        <view class="add-dev-item__dot"></view>
+      </view>
+      <view class="add-dev-item__info">
+        <view class="add-dev-item__name">{{item.ssid}}</view>
+        <view class="add-dev-item__desc">{{item.desc || '待配网'}}</view>
+      </view>
+      <view class="add-dev-item__arrow"></view>
+    </view>
+  </view>
+  <view class="add-tip" wx:if="{{!scanning && !scannedDevices.length && !hasScanned && !isIos}}">
+    已在设置中关闭“自动发现设备”，不会自动扫描附近设备。可点击“开始扫描”手动扫描，或
+    <text class="add-tip__link" bindtap="onOpenSettings">去设置开启</text>
+  </view>
+  <view class="add-tip" wx:elif="{{!scanning && !scannedDevices.length && !isIos}}">
+    请确认设备已通电开机并处于待配网状态，靠近设备后点击重新扫描
+  </view>
+
   <view class="add-actions">
     <view class="add-actions__btn" bindtap="onManual">手动添加</view>
     <view class="add-actions__btn" bindtap="onScan">扫一扫</view>
@@ -23,6 +64,12 @@
         </view>
       </view>
       <view class="dev-sheet__body">
+        <view class="dev-provision-tip" wx:if="{{pendingProvision}}">
+          <view class="dev-provision-tip__title">设备已完成配网</view>
+          <view class="dev-provision-tip__desc">
+            设备热点：{{pendingProvision.deviceSsid}} · 家庭 WiFi：{{pendingProvision.wifiSsid}}
+          </view>
+        </view>
         <view class="dev-field">
           <view class="dev-field__label">设备名称</view>
           <view class="dev-field__box">

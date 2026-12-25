@@ -144,22 +144,14 @@
 }
 
 .cell__arrow {
-  color: rgba(0, 0, 0, 0.28);
-  font-size: 56rpx;
-  line-height: 1;
-}
-
-.my-logout {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: calc(100% - 64rpx);
-  height: 104rpx;
-  margin: 24rpx 32rpx 0;
-  border-radius: 32rpx;
-  background: #fff;
-  color: #e34d59;
-  font-size: 30rpx;
+  width: 16rpx;
+  height: 16rpx;
+  margin-left: 20rpx;
+  border-top: 3rpx solid rgba(0, 0, 0, 0.28);
+  border-right: 3rpx solid rgba(0, 0, 0, 0.28);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+  box-sizing: border-box;
 }
 
 /* 底部登录弹层 */
@@ -277,20 +269,6 @@
 
 .ls__primary:active {
   background: #06ad56;
-}
-
-.ls__primary--phone {
-  width: 100%;
-  margin-left: 0;
-  margin-right: 0;
-  padding: 0;
-  border: none;
-  line-height: 96rpx;
-  box-sizing: border-box;
-}
-
-.ls__primary--phone::after {
-  border: none;
 }
 
 .ls__primary.is-loading {
@@ -463,7 +441,7 @@
 .ls__agree {
   position: relative;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 14rpx;
   margin-top: 36rpx;
   padding: 0 24rpx;
@@ -473,7 +451,6 @@
 .ls__check {
   width: 32rpx;
   height: 32rpx;
-  margin-top: 4rpx;
   border-radius: 50%;
   border: 2rpx solid rgba(0, 0, 0, 0.28);
   flex-shrink: 0;

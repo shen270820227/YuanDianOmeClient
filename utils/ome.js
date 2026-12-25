@@ -302,7 +302,7 @@ function setActiveHome(homeId) {
 
 function defaultHomeId() {
   const homes = loadHomes();
-  return homes[0] ? String(homes[0].id) : 'mine';
+  return homes[0] ? String(homes[0].id) : '';
 }
 
 function resolveItemsHomeId(homeId) {
@@ -322,6 +322,7 @@ function writeItemMap(map) {
 
 function loadItems(homeId) {
   const target = resolveItemsHomeId(homeId);
+  if (!target) return [];
   const map = readItemMap();
   let source = Array.isArray(map[target]) ? map[target] : null;
   if (!source) {
@@ -343,6 +344,7 @@ function loadItems(homeId) {
 
 function saveItems(items, homeId) {
   const target = resolveItemsHomeId(homeId);
+  if (!target) return (items || []).map(normalizeItem);
   const map = readItemMap();
   const next = (items || []).map(normalizeItem);
   map[target] = next;
@@ -567,11 +569,7 @@ function buildSpecView(selected) {
 
 function loadHomes() {
   const stored = load(HOME_KEY, null);
-  if (!Array.isArray(stored) || !stored.length) {
-    const next = [{ id: 'mine', name: '我家' }];
-    save(HOME_KEY, next);
-    return next;
-  }
+  if (!Array.isArray(stored) || !stored.length) return [];
   return stored;
 }
 
@@ -1211,10 +1209,8 @@ function addDevice({ name, homeName, isFridge }) {
   let home = nextHomes.find((item) => item.name === nextHomeName);
   if (!home) {
     home = { id: nextHomeName === '我家' ? 'mine' : `home-${Date.now()}`, name: nextHomeName };
-    if (home.id !== 'mine') {
-      nextHomes = [...nextHomes, home];
-      saveHomes(nextHomes);
-    }
+    nextHomes = [...nextHomes, home];
+    saveHomes(nextHomes);
   }
   const model = isFridge ? getFridgeModel('white') : null;
   const device = model

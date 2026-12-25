@@ -85,7 +85,7 @@ Page({
       icon: isCamera ? '/static/ome/device-camera.png' : '/static/ome/device-ome.png',
       modelName: isCamera ? '元点智能摄像头' : ome.modelLabel(ome.getFridgeModel(device.modelId)),
       grade,
-      wifiText: `${room} 2.4G · ${device.wifi || '良好'}`,
+      wifiText: `${device.wifiSsid ? `${device.wifiSsid} · ` : `${room} 2.4G · `}${device.wifi || '良好'}`,
       lensText: lens,
       powerLabel: (shadow && shadow.powerSource === 'battery' ? '电池供电' : device.powerLabel) || 'USB 常供电',
       doorLabel: shadow && shadow.doorState === 'open' ? '开启' : shadow && shadow.doorState === 'closed' ? '已关闭' : device.doorLabel || '未知',

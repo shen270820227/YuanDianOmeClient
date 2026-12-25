@@ -529,6 +529,18 @@
   justify-content: center;
 }
 
+.plus-sheet__panel {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.plus-sheet__title {
+  padding: 24rpx 40rpx 8rpx;
+  text-align: center;
+  font-size: 26rpx;
+  line-height: 1.4;
+  color: rgba(28, 22, 16, 0.48);
+}
+
 .plus-sheet__item {
   height: 104rpx;
   line-height: 104rpx;
@@ -540,6 +552,15 @@
 
 .plus-sheet__item:last-child {
   border-bottom: none;
+}
+
+.plus-sheet__cancel {
+  height: 104rpx;
+  line-height: 104rpx;
+  text-align: center;
+  font-size: 32rpx;
+  color: rgba(28, 22, 16, 0.54);
+  border-top: 12rpx solid #f5f6f8;
 }
 
 .sheet {
@@ -862,10 +883,13 @@
 
 .choice__arrow {
   flex-shrink: 0;
-  margin-left: 12rpx;
-  font-size: 56rpx;
-  line-height: 1;
-  color: rgba(28, 22, 16, 0.26);
+  width: 16rpx;
+  height: 16rpx;
+  margin-left: 20rpx;
+  border-top: 3rpx solid rgba(28, 22, 16, 0.26);
+  border-right: 3rpx solid rgba(28, 22, 16, 0.26);
+  transform: rotate(45deg);
+  box-sizing: border-box;
 }
 
 .scan-glyph {

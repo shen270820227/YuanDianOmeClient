@@ -188,24 +188,18 @@ Page({
     return false;
   },
 
-  onPhoneLoginTap() {
-    if (!this.ensureAgreed()) return;
-  },
-
-  onGetPhoneNumber(e) {
+  // 微信一键登录：先调用微信授权获取昵称/头像等资料，再用 wx.login 的 loginCode 按 openid 登录/自动注册
+  onWechatLogin() {
     if (this.data.loading) return;
     if (!this.ensureAgreed()) return;
-    const detail = (e && e.detail) || {};
-    // 微信手机号快速验证组件返回动态 code，由后端调用微信接口换取真实手机号
-    const phoneCode = detail.code;
-    if (!phoneCode) {
-      ome.toast(login.phoneAuthErrorMessage(detail.errMsg));
-      return;
-    }
     this.setData({ loading: true });
-    wx.showLoading({ title: '登录中', mask: true });
+    // wx.getUserProfile 必须在点击事件中同步调用；用户拒绝授权时仍允许继续登录
     login
-      .loginWithPhone(phoneCode)
+      .requestWechatProfile()
+      .then((userInfo) => {
+        wx.showLoading({ title: '登录中', mask: true });
+        return login.loginWithWechat(userInfo);
+      })
       .then(() => {
         wx.hideLoading();
         this.setData({ loading: false });
@@ -215,7 +209,7 @@ Page({
       .catch((err) => {
         wx.hideLoading();
         this.setData({ loading: false });
-        ome.toast(login.wechatErrorMessage(err));
+        ome.toast(login.wechatOpenLoginErrorMessage(err));
       });
   },
 
@@ -265,24 +259,5 @@ Page({
 
   onHelp() {
     wx.navigateTo({ url: '/pages/help/index' });
-  },
-
-  onLogoutAsk() {
-    wx.showModal({
-      title: '退出账号',
-      content: '退出后需要重新登录。',
-      confirmText: '退出',
-      success: (res) => {
-        if (!res.confirm) return;
-        this.doLogout();
-      },
-    });
-  },
-
-  doLogout() {
-    // 清理本地会话后停留在“我的”页（展示未登录态），不自动跳转登录页
-    api.logout();
-    ome.logout();
-    this.setData({ loggedIn: false, displayName: '', phoneText: '', image: '' });
   },
 });

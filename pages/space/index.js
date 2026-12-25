@@ -10,12 +10,12 @@ Page({
     navBarHeight: 44,
     navRightPad: 96,
     activeTab: 'device',
-    selectedHomeId: 'mine',
+    selectedHomeId: '',
     tabs: [],
     deviceList: [],
     hasContent: false,
     hasUnreadMessage: false,
-    plusOpen: false,
+    plusSheetOpen: false,
     currentHomeName: '我家',
   },
 
@@ -29,7 +29,7 @@ Page({
       deviceList: [],
       hasContent: false,
       hasUnreadMessage: false,
-      plusOpen: false,
+      plusSheetOpen: false,
     });
   },
 
@@ -70,14 +70,15 @@ Page({
   refresh() {
     // 家庭列表来自设备/家庭接口同步，未登录时没有家庭数据，只保留“设备”标签
     const loggedIn = ome.isLoggedIn();
-    const tabs = loggedIn ? ome.spaceTabs() : [{ label: '设备', value: 'device' }];
+    const allDevices = loggedIn ? ome.loadDevices() : [];
+    // 没有设备时不展示“我家”等家庭标签（后端会默认创建“我家”家庭），只保留“设备”
+    const tabs = allDevices.length && loggedIn ? ome.spaceTabs() : [{ label: '设备', value: 'device' }];
     const activeTab = tabs.some((tab) => tab.value === this.data.activeTab) ? this.data.activeTab : 'device';
     const homes = loggedIn ? ome.loadHomes() : [];
     const tabHomeIds = tabs.filter((tab) => tab.value !== 'device').map((tab) => tab.value);
     const fallbackHomeId = tabHomeIds[0] || (homes[0] ? homes[0].id : '');
-    // 家庭下最后一件设备被解绑后，该家庭标签仍保留，这里回退到第一个有效家庭
+    // 当前选中的家庭标签不存在时，回退到第一个有效家庭
     const selectedHomeId = tabHomeIds.includes(this.data.selectedHomeId) ? this.data.selectedHomeId : fallbackHomeId;
-    const allDevices = loggedIn ? ome.loadDevices() : [];
     // “设备”标签展示全部设备；具体家庭标签只展示该家庭的设备
     const deviceList = activeTab === 'device'
       ? allDevices
@@ -97,7 +98,7 @@ Page({
   onTabChange(e) {
     const { value } = e.currentTarget.dataset;
     if (!value || value === this.data.activeTab) return;
-    const patch = { activeTab: value, plusOpen: false };
+    const patch = { activeTab: value, plusSheetOpen: false };
     if (value !== 'device') {
       patch.selectedHomeId = value;
     }
@@ -112,27 +113,27 @@ Page({
     wx.navigateTo({ url: '/pages/message/index' });
   },
 
-  // “+”下拉菜单：添加设备 / 扫一扫（未登录时仅提示，不跳转登录页）
-  onPlusToggle() {
+  // 顶部与空态中间的“+”：统一弹出底部菜单选择“添加设备”或“扫一扫”（未登录时仅提示，不跳转登录页）
+  onCenterPlusTap() {
     if (!ome.isLoggedIn()) {
-      this.setData({ plusOpen: false });
+      this.setData({ plusSheetOpen: false });
       ome.toast('请先登录后再添加设备');
       return;
     }
-    this.setData({ plusOpen: !this.data.plusOpen });
+    this.setData({ plusSheetOpen: true });
   },
 
-  onPlusClose() {
-    this.setData({ plusOpen: false });
+  onPlusSheetClose() {
+    this.setData({ plusSheetOpen: false });
   },
 
   onMenuAddDevice() {
     if (!ome.isLoggedIn()) {
-      this.setData({ plusOpen: false });
+      this.setData({ plusSheetOpen: false });
       ome.toast('请先登录后再添加设备');
       return;
     }
-    this.setData({ plusOpen: false });
+    this.setData({ plusSheetOpen: false });
     const homes = ome.loadHomes();
     const current = homes.find((home) => home.id === this.data.selectedHomeId) || homes[0];
     const homeName = current ? current.name : '我家';
@@ -143,11 +144,11 @@ Page({
 
   onMenuScan() {
     if (!ome.isLoggedIn()) {
-      this.setData({ plusOpen: false });
+      this.setData({ plusSheetOpen: false });
       ome.toast('请先登录后再添加设备');
       return;
     }
-    this.setData({ plusOpen: false });
+    this.setData({ plusSheetOpen: false });
     ome.toast('演示环境暂不调用摄像头，已模拟扫一扫');
   },
 

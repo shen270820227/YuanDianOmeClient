@@ -199,7 +199,7 @@
           </view>
           <view class="overview__info">{{item.zoneName}} · {{item.portion}} · {{item.placedTime}}</view>
         </view>
-        <text class="overview__arrow">›</text>
+        <view class="overview__arrow"></view>
       </view>
       <view class="overview__empty" wx:if="{{!overviewItems.length}}">{{overviewMode === 'soon' ? '暂无临期食材' : '暂无食材'}}</view>
     </scroll-view>

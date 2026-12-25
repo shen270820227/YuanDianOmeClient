@@ -42,7 +42,7 @@
           </view>
           <view class="msg-card__meta" wx:if="{{item.type === 'device'}}">{{item.homeName}} | {{item.room}}</view>
         </view>
-        <text class="msg-card__arrow">›</text>
+        <view class="msg-card__arrow"></view>
       </view>
       <view class="msg-card__foot">
         <text>{{item.type === 'device' ? item.title : item.summary || item.title}}</text>

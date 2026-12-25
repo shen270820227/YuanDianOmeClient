@@ -1,19 +1,70 @@
 <view class="sub-page" wx:if="{{authorized}}">
-  <view class="addr-card" wx:for="{{list}}" wx:key="id" data-id="{{item.id}}" bindlongpress="onDelete">
-    <view class="addr-card__user">{{item.name}}  {{item.phoneText}}</view>
+  <view class="addr-head" wx:if="{{list.length}}">
+    <view class="addr-head__title">常用地址</view>
+    <view class="addr-head__desc">默认地址会在下单时优先使用</view>
+  </view>
+  <view class="addr-card" wx:for="{{list}}" wx:key="id">
+    <view class="addr-card__head">
+      <view class="addr-card__user">{{item.name}}  {{item.phoneText}}</view>
+      <view class="addr-card__tag" wx:if="{{item.isDefault}}">默认</view>
+    </view>
     <view class="addr-card__text">{{item.region}} {{item.detail}}</view>
-    <view class="addr-card__default {{item.isDefault ? 'is-on' : ''}}" data-id="{{item.id}}" bindtap="onDefault">
-      {{item.isDefault ? '默认地址' : '设为默认'}}
+    <view class="addr-card__actions">
+      <view class="addr-card__default {{item.isDefault ? 'is-on' : ''}}" data-id="{{item.id}}" bindtap="onDefault">
+        <view class="addr-card__radio {{item.isDefault ? 'is-on' : ''}}"></view>
+        <text>{{item.isDefault ? '默认地址' : '设为默认'}}</text>
+      </view>
+      <view class="addr-card__ops">
+        <view class="addr-card__op" data-id="{{item.id}}" catchtap="onEdit">编辑</view>
+        <view class="addr-card__op addr-card__op--danger" data-id="{{item.id}}" catchtap="onDelete">删除</view>
+      </view>
     </view>
   </view>
   <view class="addr-form" wx:if="{{editing}}">
+    <view class="addr-form__title">{{editingId ? '编辑收货地址' : '新增收货地址'}}</view>
+    <view class="addr-map">
+      <map
+        class="addr-map__canvas"
+        latitude="{{latitude}}"
+        longitude="{{longitude}}"
+        scale="15"
+        markers="{{markers}}"
+        show-location="{{false}}"
+        enable-scroll="{{false}}"
+        enable-zoom="{{false}}"
+        enable-rotate="{{false}}"
+        bindtap="onChooseLocation"
+      ></map>
+      <view class="addr-map__bar" bindtap="onChooseLocation">
+        <view class="addr-map__text">
+          <block wx:if="{{hasLocation}}">
+            <view class="addr-map__name">{{locationName || '已选择位置'}}</view>
+            <view class="addr-map__addr" wx:if="{{locationAddress}}">{{locationAddress}}</view>
+          </block>
+          <view class="addr-map__tip" wx:else>点击地图选择收货位置</view>
+        </view>
+        <view class="addr-map__action">
+          <text>{{hasLocation ? '重新选点' : '地图选点'}}</text>
+          <view class="addr-map__arrow"></view>
+        </view>
+      </view>
+    </view>
     <input class="addr-input" placeholder="收货人" value="{{name}}" bindinput="onName" />
     <input class="addr-input" placeholder="手机号" maxlength="11" type="number" value="{{phone}}" bindinput="onPhone" />
     <input class="addr-input" placeholder="所在地区" value="{{region}}" bindinput="onRegion" />
     <input class="addr-input" placeholder="详细地址" value="{{detail}}" bindinput="onDetail" />
+    <view class="addr-switch">
+      <view class="addr-switch__text">
+        <view class="addr-switch__label">设为默认地址</view>
+        <view class="addr-switch__desc">下单时优先使用该地址，也可在列表中随时切换</view>
+      </view>
+      <view class="switch {{isDefault ? 'is-on' : ''}}" bindtap="onToggleDefault"></view>
+    </view>
     <view class="addr-form__actions">
       <view class="addr-btn" bindtap="onCancel">取消</view>
-      <view class="addr-btn addr-btn--primary" bindtap="onSave">保存</view>
+      <view class="addr-btn addr-btn--primary {{submitting ? 'is-disabled' : ''}}" bindtap="onSave">
+        {{submitting ? '保存中...' : '保存'}}
+      </view>
     </view>
   </view>
   <view class="addr-add" wx:else bindtap="onAdd">新增收货地址</view>

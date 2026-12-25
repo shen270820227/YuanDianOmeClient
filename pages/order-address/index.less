@@ -1,3 +1,21 @@
+.addr-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 8rpx 16rpx;
+}
+
+.addr-head__title {
+  font-size: 32rpx;
+  font-weight: 650;
+  color: rgba(0, 0, 0, 0.88);
+}
+
+.addr-head__desc {
+  font-size: 22rpx;
+  color: rgba(0, 0, 0, 0.38);
+}
+
 .addr-card,
 .addr-form {
   padding: 28rpx;
@@ -6,9 +24,26 @@
   border-radius: 28rpx;
 }
 
+.addr-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .addr-card__user {
   font-size: 30rpx;
   font-weight: 650;
+}
+
+.addr-card__tag {
+  flex-shrink: 0;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  background: rgba(47, 107, 255, 0.1);
+  color: #2f6bff;
+  font-size: 22rpx;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 .addr-card__text {
@@ -18,14 +53,161 @@
   line-height: 1.5;
 }
 
-.addr-card__default {
+.addr-card__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   margin-top: 20rpx;
+  padding-top: 20rpx;
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.addr-card__default {
+  display: flex;
+  align-items: center;
   color: rgba(0, 0, 0, 0.4);
   font-size: 24rpx;
 }
 
 .addr-card__default.is-on {
   color: #2f6bff;
+}
+
+.addr-card__radio {
+  width: 28rpx;
+  height: 28rpx;
+  margin-right: 10rpx;
+  border-radius: 50%;
+  border: 2rpx solid rgba(0, 0, 0, 0.25);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.addr-card__radio.is-on {
+  border-color: #2f6bff;
+}
+
+.addr-card__radio.is-on::after {
+  content: '';
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background: #2f6bff;
+}
+
+.addr-card__ops {
+  display: flex;
+  align-items: center;
+  gap: 32rpx;
+}
+
+.addr-card__op {
+  font-size: 24rpx;
+  color: rgba(0, 0, 0, 0.5);
+}
+
+.addr-card__op--danger {
+  color: #e34d59;
+}
+
+.addr-form__title {
+  margin-bottom: 20rpx;
+  font-size: 30rpx;
+  font-weight: 650;
+  color: rgba(0, 0, 0, 0.88);
+}
+
+.addr-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+  margin-top: 24rpx;
+  padding: 20rpx 0 4rpx;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.addr-switch__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.addr-switch__label {
+  font-size: 28rpx;
+  color: rgba(0, 0, 0, 0.86);
+}
+
+.addr-switch__desc {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: rgba(0, 0, 0, 0.4);
+  line-height: 1.4;
+}
+
+.addr-map {
+  margin: 4rpx 0 24rpx;
+  border-radius: 24rpx;
+  overflow: hidden;
+  background: #f5f6f8;
+}
+
+.addr-map__canvas {
+  display: block;
+  width: 100%;
+  height: 320rpx;
+}
+
+.addr-map__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 20rpx 24rpx;
+  background: #f7f8fa;
+}
+
+.addr-map__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.addr-map__name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1f2329;
+}
+
+.addr-map__addr {
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  color: rgba(0, 0, 0, 0.45);
+  line-height: 1.4;
+}
+
+.addr-map__tip {
+  font-size: 26rpx;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.addr-map__action {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  font-size: 24rpx;
+  color: #2f6bff;
+}
+
+.addr-map__arrow {
+  width: 12rpx;
+  height: 12rpx;
+  margin-left: 10rpx;
+  border-top: 3rpx solid #2f6bff;
+  border-right: 3rpx solid #2f6bff;
+  transform: rotate(45deg);
+  flex-shrink: 0;
+  box-sizing: border-box;
 }
 
 .addr-input {
@@ -54,6 +236,10 @@
 .addr-btn {
   flex: 1;
   background: #f3f4f6;
+}
+
+.addr-btn.is-disabled {
+  opacity: 0.6;
 }
 
 .addr-btn--primary,

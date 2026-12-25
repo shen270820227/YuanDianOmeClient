@@ -46,41 +46,41 @@
         <text class="device-settings__label">设备名称</text>
         <view class="device-settings__right">
           <text class="device-settings__value">{{name}}</text>
-          <text class="device-settings__arrow">›</text>
+          <view class="device-settings__arrow"></view>
         </view>
       </view>
       <view class="device-settings__row" bindtap="onRoom">
         <text class="device-settings__label">摆放位置</text>
         <view class="device-settings__right">
           <text class="device-settings__value">{{room}}</text>
-          <text class="device-settings__arrow">›</text>
+          <view class="device-settings__arrow"></view>
         </view>
       </view>
       <view class="device-settings__row" data-type="info" bindtap="onHelp">
         <text class="device-settings__label">设备信息</text>
-        <text class="device-settings__arrow">›</text>
+        <view class="device-settings__arrow"></view>
       </view>
       <view class="device-settings__row" bindtap="onUnbind">
         <text class="device-settings__label">解绑设备</text>
-        <text class="device-settings__arrow">›</text>
+        <view class="device-settings__arrow"></view>
       </view>
       <view class="device-settings__row" wx:if="{{!isCamera}}" bindtap="onFeature">
         <text class="device-settings__label">设备设置</text>
-        <text class="device-settings__arrow">›</text>
+        <view class="device-settings__arrow"></view>
       </view>
     </view>
     <view class="device-settings__group">
       <view class="device-settings__row" data-type="legal" bindtap="onHelp">
         <text class="device-settings__label">法律信息</text>
-        <text class="device-settings__arrow">›</text>
+        <view class="device-settings__arrow"></view>
       </view>
       <view class="device-settings__row" data-type="faq" bindtap="onHelp">
         <text class="device-settings__label">常见问题</text>
-        <text class="device-settings__arrow">›</text>
+        <view class="device-settings__arrow"></view>
       </view>
       <view class="device-settings__row" data-type="feedback" bindtap="onHelp">
         <text class="device-settings__label">问题与建议</text>
-        <text class="device-settings__arrow">›</text>
+        <view class="device-settings__arrow"></view>
       </view>
     </view>
   </view>

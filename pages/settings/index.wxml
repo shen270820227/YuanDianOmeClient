@@ -2,13 +2,13 @@
   <view class="user-setting__group">
     <view class="user-setting__row" data-view="notify" bindtap="onOpen">
       <text class="user-setting__label">消息通知</text>
-      <text class="user-setting__arrow">›</text>
+      <view class="user-setting__arrow"></view>
     </view>
   </view>
   <view class="user-setting__group">
     <view class="user-setting__row" data-view="wechat" bindtap="onOpen">
       <text class="user-setting__label">微信推送信息</text>
-      <text class="user-setting__arrow">›</text>
+      <view class="user-setting__arrow"></view>
     </view>
   </view>
   <view class="user-setting__group">
@@ -16,7 +16,7 @@
       <text class="user-setting__label">视频自动播放设置</text>
       <view class="user-setting__right">
         <text class="user-setting__value">{{videoText}}</text>
-        <text class="user-setting__arrow">›</text>
+        <view class="user-setting__arrow"></view>
       </view>
     </view>
     <view class="user-setting__row">
@@ -40,7 +40,7 @@
         <text class="user-setting__label">启动页设置</text>
         <text class="user-setting__desc">启动 App 后，优先展示的页面</text>
       </view>
-      <text class="user-setting__arrow">›</text>
+      <view class="user-setting__arrow"></view>
     </view>
   </view>
   <view class="user-setting__group">
@@ -49,7 +49,7 @@
         <text class="user-setting__label">扫一扫</text>
         <text class="user-setting__desc">扫描设备上的二维码，连接网络</text>
       </view>
-      <text class="user-setting__arrow">›</text>
+      <view class="user-setting__arrow"></view>
     </view>
   </view>
   <view class="user-setting__group">
@@ -59,7 +59,7 @@
     </view>
     <view class="user-setting__row" data-view="choice" data-type="language" bindtap="onOpen">
       <text class="user-setting__label">语言</text>
-      <text class="user-setting__arrow">›</text>
+      <view class="user-setting__arrow"></view>
     </view>
   </view>
   <view class="user-setting__group">

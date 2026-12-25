@@ -109,16 +109,31 @@ page {
 }
 
 .account-cell__value {
-  margin-right: 8rpx;
+  margin-right: 0;
   font-size: 26rpx;
   color: rgba(0, 0, 0, 0.35);
 }
 
-.account-cell__arrow,
+.account-cell__arrow {
+  width: 16rpx;
+  height: 16rpx;
+  margin-left: 20rpx;
+  border-top: 3rpx solid rgba(0, 0, 0, 0.28);
+  border-right: 3rpx solid rgba(0, 0, 0, 0.28);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
 .pinfo-row__arrow {
-  color: rgba(0, 0, 0, 0.28);
-  font-size: 56rpx;
-  line-height: 1;
+  width: 16rpx;
+  height: 16rpx;
+  margin-left: 20rpx;
+  border-top: 3rpx solid rgba(0, 0, 0, 0.28);
+  border-right: 3rpx solid rgba(0, 0, 0, 0.28);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+  box-sizing: border-box;
 }
 
 .account-logout {
@@ -186,6 +201,7 @@ page {
 
 .pinfo-row__value {
   font-size: 28rpx;
+  line-height: 1;
   color: rgba(0, 0, 0, 0.45);
 }
 
@@ -232,7 +248,8 @@ page {
   font-size: 30rpx;
 }
 
-.simple-row text:last-child {
+.simple-row > text:last-child,
+.simple-row__right > text {
   color: rgba(0, 0, 0, 0.4);
   font-size: 28rpx;
 }
@@ -268,10 +285,14 @@ page {
 }
 
 .simple-row__arrow {
-  margin-left: 8rpx;
-  color: rgba(0, 0, 0, 0.28);
-  font-size: 56rpx;
-  line-height: 1;
+  width: 16rpx;
+  height: 16rpx;
+  margin-left: 20rpx;
+  border-top: 3rpx solid rgba(0, 0, 0, 0.28);
+  border-right: 3rpx solid rgba(0, 0, 0, 0.28);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+  box-sizing: border-box;
 }
 
 .account-form {

@@ -37,7 +37,7 @@ function buildDeviceRows(device, shadow) {
     { label: '摆放位置', value: room },
     { label: '在线状态', value: (s.online !== undefined ? s.online : device.online !== false) ? '在线' : '离线' },
     { label: '供电', value: s.powerSource === 'battery' ? '电池供电' : device.powerLabel || 'USB 常供电' },
-    { label: 'WiFi', value: `${room} 2.4G · ${device.wifi || '良好'}` },
+    { label: 'WiFi', value: device.wifiSsid ? `${device.wifiSsid} · ${device.wifi || '良好'}` : `${room} 2.4G · ${device.wifi || '良好'}` },
     { label: '镜头洁净度', value: s.cameraStatus || device.lens || '洁净' },
   ];
   if (device.sn) rows.push({ label: '设备序列号', value: device.sn });

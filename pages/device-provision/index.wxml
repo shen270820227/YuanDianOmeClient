@@ -1,0 +1,147 @@
+<view class="prov-page">
+  <!-- 填写家庭 WiFi -->
+  <block wx:if="{{phase === 'form'}}">
+    <view class="prov-card prov-device">
+      <view class="prov-device__badge">
+        <view class="prov-device__dot"></view>
+      </view>
+      <view class="prov-device__info">
+        <view class="prov-device__label">待配网设备</view>
+        <view class="prov-device__name">{{deviceSsid}}</view>
+      </view>
+      <view class="prov-device__tag">已发现</view>
+    </view>
+
+    <view class="prov-tip">
+      请确认设备已开机并处于待配网状态，准备好家里的 WiFi 名称和密码（仅支持 2.4GHz）。
+    </view>
+
+    <view class="prov-card prov-form">
+      <view class="prov-field">
+        <view class="prov-field__label">家庭 WiFi 名称</view>
+        <view class="prov-field__box">
+          <input
+            class="prov-field__input"
+            value="{{homeWifiSsid}}"
+            placeholder="请输入家里 WiFi 名称"
+            placeholder-class="prov-field__placeholder"
+            maxlength="32"
+            bindinput="onSsidInput"
+            confirm-type="next"
+          />
+          <view class="prov-field__clear" wx:if="{{homeWifiSsid}}" bindtap="onClearSsid">
+            <text class="prov-field__clear-icon">×</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="prov-field">
+        <view class="prov-field__label">WiFi 密码</view>
+        <view class="prov-field__box">
+          <input
+            class="prov-field__input"
+            value="{{homeWifiPassword}}"
+            password="{{!showPassword}}"
+            placeholder="请输入 WiFi 密码"
+            placeholder-class="prov-field__placeholder"
+            maxlength="63"
+            bindinput="onPasswordInput"
+            confirm-type="done"
+            bindconfirm="onStart"
+          />
+          <view class="prov-field__toggle" bindtap="onTogglePassword">{{showPassword ? '隐藏' : '显示'}}</view>
+        </view>
+      </view>
+
+      <view class="prov-note">配网过程中手机会先连接设备热点，成功后再切回家庭 WiFi</view>
+    </view>
+
+    <view class="prov-footer">
+      <view class="prov-primary {{submitting ? 'is-disabled' : ''}}" bindtap="onStart">开始配网</view>
+      <view class="prov-link" bindtap="onBackToScan">重新扫描设备</view>
+    </view>
+  </block>
+
+  <!-- 配网进行中 -->
+  <block wx:elif="{{phase === 'progress'}}">
+    <view class="prov-progress">
+      <view class="prov-spinner">
+        <view class="prov-spinner__ring"></view>
+        <view class="prov-spinner__core"></view>
+      </view>
+      <view class="prov-progress__title">正在为设备配网</view>
+      <view class="prov-progress__desc">请保持手机靠近设备，不要关闭小程序</view>
+    </view>
+
+    <view class="prov-card prov-steps">
+      <view class="prov-step {{item.state}}" wx:for="{{progressSteps}}" wx:key="key">
+        <view class="prov-step__dot">
+          <text wx:if="{{item.state === 'done'}}">✓</text>
+          <text wx:elif="{{item.state === 'error'}}">!</text>
+          <text wx:else>{{index + 1}}</text>
+        </view>
+        <view class="prov-step__info">
+          <view class="prov-step__title">{{item.title}}</view>
+          <view class="prov-step__desc">{{item.desc}}</view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 配网失败 -->
+  <block wx:elif="{{phase === 'error'}}">
+    <view class="prov-result prov-result--error">
+      <view class="prov-result__icon">!</view>
+      <view class="prov-result__title">配网失败</view>
+      <view class="prov-result__desc">{{errorMessage}}</view>
+    </view>
+
+    <view class="prov-card prov-steps">
+      <view class="prov-step {{item.state}}" wx:for="{{progressSteps}}" wx:key="key">
+        <view class="prov-step__dot">
+          <text wx:if="{{item.state === 'done'}}">✓</text>
+          <text wx:elif="{{item.state === 'error'}}">!</text>
+          <text wx:else>{{index + 1}}</text>
+        </view>
+        <view class="prov-step__info">
+          <view class="prov-step__title">{{item.title}}</view>
+          <view class="prov-step__desc">{{item.desc}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="prov-footer">
+      <view class="prov-primary" bindtap="onRetry">重试配网</view>
+      <view class="prov-link" bindtap="onBackToScan">返回重新扫描</view>
+    </view>
+  </block>
+
+  <!-- 配网成功 -->
+  <block wx:else>
+    <view class="prov-result prov-result--success">
+      <view class="prov-result__icon">✓</view>
+      <view class="prov-result__title">配网成功</view>
+      <view class="prov-result__desc">设备已接入家庭网络，可以继续绑定设备</view>
+    </view>
+
+    <view class="prov-card prov-summary">
+      <view class="prov-summary__row">
+        <text class="prov-summary__label">设备热点</text>
+        <text class="prov-summary__value">{{deviceSsid}}</text>
+      </view>
+      <view class="prov-summary__row">
+        <text class="prov-summary__label">家庭 WiFi</text>
+        <text class="prov-summary__value">{{homeWifiSsid}}</text>
+      </view>
+      <view class="prov-summary__row">
+        <text class="prov-summary__label">设备标识</text>
+        <text class="prov-summary__value">{{resultSn}}</text>
+      </view>
+    </view>
+
+    <view class="prov-footer">
+      <view class="prov-primary" bindtap="onSuccessNext">下一步：添加设备</view>
+      <view class="prov-link" bindtap="onBackToScan">返回</view>
+    </view>
+  </block>
+</view>

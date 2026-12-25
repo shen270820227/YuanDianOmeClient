@@ -6,6 +6,25 @@ const config = {
   apiPrefix: '/app-api',
   videoBaseUrl: 'https://yuandianome.top/video',
   tenantId: '1',
+  // 设备 AP 配网：硬件首次上电会开启 WiFi 热点，小程序扫描到热点后连上它，
+  // 再通过热点内的 HTTP 接口提交家庭 WiFi 的 SSID / 密码。
+  provision: {
+    // 扫描时用于识别设备热点的 SSID 前缀（匹配时忽略大小写）
+    apPrefixes: ['Ome-', 'YuanDianOme-'],
+    // 设备热点密码；硬件热点为开放热点时留空
+    apPassword: '',
+    // 设备热点内的配网服务地址与接口路径
+    // 请求体：{ ssid, password, sn }，响应：{ code: 0, data: { sn } }
+    // 注意：正式版小程序请求非 HTTPS 域名 / IP 受微信域名校验限制，
+    // 联调时需在开发者工具勾选“不校验合法域名”，量产建议硬件提供 HTTPS 域名入口。
+    deviceBaseUrl: 'http://192.168.4.1',
+    provisionPath: '/api/wifi',
+    // 连接设备热点 / 连接家庭 WiFi / 请求设备的超时时间（毫秒）
+    connectTimeout: 20000,
+    requestTimeout: 8000,
+    // 设备收到配网信息后，手机切回家庭 WiFi 并等待设备联网的时间（毫秒）
+    settleDelay: 1200,
+  },
 };
 
 module.exports = config;

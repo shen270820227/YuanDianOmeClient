@@ -113,6 +113,8 @@ function mapDevices(list, homes) {
     sn: item.sn || '',
     city: item.city || '',
     wifi: item.wifi || '',
+    wifiSsid: item.wifiSsid || '',
+    provisionStatus: item.provisionStatus || '',
     lens: item.lens || '',
     powerLabel: item.powerLabel || '',
     doorLabel: item.doorLabel || '',
@@ -226,25 +228,53 @@ function mapOrders(list) {
   }));
 }
 
-function stripRegionPrefix(region, detail) {
-  const regionText = String(region || '').trim();
-  const detailText = String(detail || '').trim();
-  if (regionText && detailText.indexOf(regionText) === 0) {
-    return detailText.slice(regionText.length).trim();
+function stripCompactPrefix(text, compactPrefix) {
+  if (!compactPrefix) return text;
+  let count = 0;
+  let end = 0;
+  while (end < text.length && count < compactPrefix.length) {
+    if (!/\s/.test(text[end])) count += 1;
+    end += 1;
   }
-  return detailText;
+  if (count < compactPrefix.length) return text;
+  return text.slice(end).trim();
+}
+
+// 后端 areaName 形如「浙江省 杭州市 西湖区」，兼容前端拼接的「浙江省杭州市西湖区 详细地址」
+function splitAddressRegion(areaName, detailAddress) {
+  const area = String(areaName || '').trim();
+  const text = String(detailAddress || '').trim();
+  if (!text) return { region: area, detail: '' };
+  const compactArea = area.replace(/\s+/g, '');
+  const compactText = text.replace(/\s+/g, '');
+  if (compactArea && compactText.indexOf(compactArea) === 0) {
+    return { region: area, detail: stripCompactPrefix(text, compactArea) };
+  }
+  const spaceIndex = text.search(/\s/);
+  if (spaceIndex > 1) {
+    const prefix = text.slice(0, spaceIndex);
+    if (/(?:省|市|区|县|旗|盟|自治区|特别行政区)$/.test(prefix)) {
+      return { region: prefix, detail: text.slice(spaceIndex).trim() };
+    }
+  }
+  return { region: area, detail: text };
 }
 
 function mapAddresses(list) {
-  return (list || []).map((item) => ({
-    id: String(item.id),
-    name: item.name,
-    phone: item.mobile,
-    region: item.areaName || '',
-    detail: stripRegionPrefix(item.areaName, item.detailAddress),
-    isDefault: !!item.defaultStatus,
-    areaId: item.areaId,
-  }));
+  return (list || []).map((item) => {
+    const address = splitAddressRegion(item.areaName, item.detailAddress);
+    return {
+      id: String(item.id),
+      name: item.name,
+      phone: item.mobile,
+      region: address.region,
+      detail: address.detail,
+      isDefault: !!item.defaultStatus,
+      areaId: item.areaId,
+      latitude: item.latitude != null && item.latitude !== '' ? Number(item.latitude) : null,
+      longitude: item.longitude != null && item.longitude !== '' ? Number(item.longitude) : null,
+    };
+  });
 }
 
 function mapCoupons(list) {
@@ -304,7 +334,8 @@ async function doSyncFromServer() {
   ome.saveServerModels(models);
   if (userSetting) ome.saveUserSettings(mapUserSetting(userSetting));
   const mappedHomes = mapHomes(homes);
-  ome.saveHomes(mappedHomes.length ? mappedHomes : [{ id: 'mine', name: '我家' }]);
+  // 没有设备时不保留默认“我家”等家庭占位，家庭只在添加设备后出现
+  ome.saveHomes(mappedHomes);
   ome.saveDevices(mapDevices(devices, mappedHomes));
   ome.saveUser(mapUser(user || {}));
   ome.saveMessages(mapMessages(messages));
@@ -313,7 +344,7 @@ async function doSyncFromServer() {
   wx.setStorageSync('ome_order_coupons_v2', mapCoupons(coupons));
 
   // 每个家庭单独同步食材与待确认，首页切换家庭标签时展示对应家庭的数据
-  const homesForSync = mappedHomes.length ? mappedHomes : [{ id: 'mine', name: '我家' }];
+  const homesForSync = mappedHomes;
   await Promise.all(
     homesForSync.map((home) =>
       Promise.all([
