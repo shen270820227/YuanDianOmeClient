@@ -12,10 +12,10 @@
   <view class="add-scan-error" wx:if="{{!scanning && scanError}}">{{scanError}}</view>
 
   <view class="add-ios-guide" wx:if="{{!scanning && isIos && !scannedDevices.length}}">
-    <view class="add-ios-guide__title">连接设备热点</view>
-    <view class="add-ios-guide__step">点击下方按钮，微信会自动连接设备热点 {{defaultBoardSsid}}</view>
-    <view class="add-ios-guide__btn" bindtap="onConnectDefaultBoard">一键连接设备热点</view>
-    <view class="add-ios-guide__link" bindtap="onRescan">已连接？重新检测</view>
+    <view class="add-ios-guide__title">查找设备热点</view>
+    <view class="add-ios-guide__step">iPhone 会借助微信的无线局域网页面扫描附近热点，不需要手动连接。</view>
+    <view class="add-ios-guide__btn" bindtap="onScanIosNearby">扫描附近设备热点</view>
+    <view class="add-ios-guide__link" bindtap="onRescan">已连接设备热点？重新检测</view>
   </view>
 
   <view class="add-rescan" wx:if="{{!scanning && !isIos && hasScanned}}" bindtap="onRescan">重新扫描</view>

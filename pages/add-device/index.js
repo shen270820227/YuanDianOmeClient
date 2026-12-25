@@ -1,7 +1,6 @@
 const ome = require('../../utils/ome');
 const provision = require('../../utils/provision');
 const { getToken } = require('../../utils/request');
-const config = require('../../config');
 
 function safeDecode(value) {
   if (!value) return '';
@@ -20,7 +19,6 @@ Page({
     hasScanned: false,
     autoDiscover: true,
     isIos: false,
-    defaultBoardSsid: '',
     scannedDevices: [],
     scanError: '',
     defaultHomeName: '',
@@ -74,7 +72,6 @@ Page({
     this.prevAutoDiscover = autoDiscover;
     this.setData({
       isIos: provision.isIOS(),
-      defaultBoardSsid: (config.provision && config.provision.defaultBoardSsid) || 'YuanDianOme-0001',
       autoDiscover,
       defaultHomeName: selection.homeMode === 'preset' ? selection.homeName : '',
       homeOptions,
@@ -131,9 +128,10 @@ Page({
     if (typeof provision.cancelScan === 'function') provision.cancelScan();
   },
 
-  // 硬件首次上电会开启 WiFi 热点，这里扫描符合前缀的设备热点并展示出来
-  // iOS 不调用 wx.getWifiList（会强制跳到系统设置里的微信页面），改为检测当前已连接的 WiFi
-  startScan() {
+  // 硬件首次上电会开启 WiFi 热点，这里扫描符合前缀的设备热点并展示出来。
+  // iOS 默认只检测当前连接的 WiFi；iosListScan=true 时走微信的附近 WiFi 列表流程。
+  startScan(options) {
+    const iosListScan = provision.isIOS() && !!(options && options.iosListScan);
     this.clearScan();
     const seq = (this.scanSeq || 0) + 1;
     this.scanSeq = seq;
@@ -152,17 +150,26 @@ Page({
         scanError: error || '',
       });
     };
-    if (provision.isIOS()) {
+    if (provision.isIOS() && !iosListScan) {
       provision
         .detectConnectedDeviceAp()
         .then((list) => finish(list))
         .catch((err) => finish([], (err && err.message) || ''));
       return;
     }
-    this.timer = setTimeout(() => finish([], ''), 20000);
+    this.timer = setTimeout(
+      () => finish([], iosListScan ? '扫描超时：请在系统设置中进入“无线局域网”页面后返回小程序重试' : ''),
+      iosListScan ? 50000 : 20000,
+    );
     provision
       .scanDeviceAps()
-      .then((list) => finish(list))
+      .then((list) => {
+        if (iosListScan && !list.length) {
+          finish([], '没有发现 YuanDianOme- 开头的设备热点，请确认设备已开机并处于待配网状态后重试');
+          return;
+        }
+        finish(list);
+      })
       .catch((err) => {
         if (err && err.code === 'CANCELLED') return;
         const message = (err && err.message) || '扫描附近设备失败';
@@ -203,29 +210,21 @@ Page({
     this.startScan();
   },
 
-  // iOS 不能在小程序里枚举附近热点；使用固定设备热点名直接连接，再检测当前连接的 WiFi。
-  onConnectDefaultBoard() {
-    if (this.scanPending || this.connectingBoard) return;
-    const ssid = this.data.defaultBoardSsid;
-    if (!ssid) return;
-    this.autoScanned = true;
-    this.connectingBoard = true;
-    this.scanPending = true;
-    this.setData({ scanning: true, scannedDevices: [], scanError: '', hasScanned: false });
-    provision
-      .connectToDeviceAp(ssid)
-      .then(() => {
-        this.connectingBoard = false;
-        this.scanPending = false;
-        this.startScan();
-      })
-      .catch((err) => {
-        this.connectingBoard = false;
-        this.scanPending = false;
-        const message = (err && err.message) || '连接设备热点失败，请重试';
-        this.setData({ scanning: false, hasScanned: true, scannedDevices: [], scanError: message });
-        if (err && err.code === 'LOCATION_DENIED') this.showLocationGuide();
-      });
+  // iOS 不能在小程序内直接枚举附近热点。按微信官方流程调用 getWifiList：
+  // 跳到系统设置里的微信无线局域网页，等系统扫描后回到小程序即可看到设备卡片。
+  // 这里只扫描/展示，不会要求用户先在系统设置里手动连接。
+  onScanIosNearby() {
+    if (this.scanPending) return;
+    wx.showModal({
+      title: '扫描附近设备热点',
+      content: '接下来会打开系统设置中的微信无线局域网页面。请进入“无线局域网”看到附近 WiFi 后返回小程序，不需要手动连接设备。',
+      confirmText: '去扫描',
+      success: (res) => {
+        if (!res.confirm) return;
+        this.autoScanned = true;
+        this.startScan({ iosListScan: true });
+      },
+    });
   },
 
   onOpenSettings() {

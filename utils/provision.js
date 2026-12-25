@@ -242,15 +242,15 @@ function detectConnectedDeviceAp() {
   });
 }
 
-// 扫描附近 WiFi，只返回符合设备热点前缀的 SSID
+// 扫描附近 WiFi，只返回符合设备热点前缀的 SSID。
+// Android 直接返回；iOS 会按微信规则跳到系统设置里的微信无线局域网页，用户进入该页后
+// 通过 onGetWifiList 收到列表。设备热点名按前缀匹配，不依赖固定的 SSID。
 function scanDeviceAps() {
   cancelActiveScan();
-  // iOS 上调用 wx.getWifiList 会跳到系统设置，因此不通过它扫描
-  if (isIOS()) return detectConnectedDeviceAp();
   return ensurePrivacyAuth()
     .then(ensureLocationAuth)
     .then(startWifi)
-    .then(() => getWifiListRaw(ANDROID_WIFI_LIST_TIMEOUT))
+    .then(() => getWifiListRaw(isIOS() ? IOS_WIFI_LIST_TIMEOUT : ANDROID_WIFI_LIST_TIMEOUT))
     .then((list) => {
       const found = {};
       (list || []).forEach((item) => {
