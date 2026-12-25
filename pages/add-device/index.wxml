@@ -5,7 +5,7 @@
     <view class="add-radar__sweep"></view>
     <view class="add-radar__core"></view>
   </view>
-  <view class="add-status" wx:if="{{scanning}}">{{isIos ? '正在检测设备热点' : '正在扫描附近设备'}}</view>
+  <view class="add-status" wx:if="{{scanning}}">{{scanningText || (isIos ? '正在检测设备热点' : '正在扫描附近设备')}}</view>
   <view class="add-status" wx:elif="{{scannedDevices.length}}">发现 {{scannedDevices.length}} 台待配网设备</view>
   <view class="add-status" wx:elif="{{!hasScanned}}">自动发现设备已关闭</view>
   <view class="add-status" wx:else>未发现待配网设备</view>

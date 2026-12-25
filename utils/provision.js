@@ -141,7 +141,7 @@ function signalText(strength) {
 
 // iOS 上 wx.getWifiList 会跳转到系统设置里的微信页面，
 // 需要用户手动进入「无线局域网」后系统才会回调 onGetWifiList，因此要等更久
-const IOS_WIFI_LIST_TIMEOUT = 45000;
+const IOS_WIFI_LIST_TIMEOUT = 60000;
 const ANDROID_WIFI_LIST_TIMEOUT = 15000;
 
 let activeScan = null;
@@ -156,7 +156,9 @@ function cancelScan() {
   cancelActiveScan();
 }
 
-function getWifiListRaw(timeout) {
+// acceptList: 可选。返回 false 时忽略这次回调继续等待（iOS 会先给出空/旧列表，
+// 进入系统“无线局域网”页扫描到设备后才推包含目标的列表）。
+function getWifiListRaw(timeout, acceptList) {
   return new Promise((resolve, reject) => {
     let settled = false;
     let timer = 0;
@@ -185,7 +187,11 @@ function getWifiListRaw(timeout) {
       cancel: () => finish(makeError('已取消扫描', 'CANCELLED')),
     };
     activeScan = task;
-    handler = (res) => finish(null, (res && res.wifiList) || []);
+    handler = (res) => {
+      const list = (res && res.wifiList) || [];
+      if (typeof acceptList === 'function' && !acceptList(list)) return;
+      finish(null, list);
+    };
     if (typeof wx.onGetWifiList === 'function') wx.onGetWifiList(handler);
     wx.getWifiList({
       success: () => {},
@@ -250,7 +256,10 @@ function scanDeviceAps() {
   return ensurePrivacyAuth()
     .then(ensureLocationAuth)
     .then(startWifi)
-    .then(() => getWifiListRaw(isIOS() ? IOS_WIFI_LIST_TIMEOUT : ANDROID_WIFI_LIST_TIMEOUT))
+    .then(() => getWifiListRaw(
+      isIOS() ? IOS_WIFI_LIST_TIMEOUT : ANDROID_WIFI_LIST_TIMEOUT,
+      isIOS() ? (list) => list.some((item) => item && isDeviceAp(item.SSID)) : null,
+    ))
     .then((list) => {
       const found = {};
       (list || []).forEach((item) => {

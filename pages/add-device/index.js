@@ -16,6 +16,7 @@ const HOME_PRESETS = ['我家', '父母家', '出租屋', '婚房', '宿舍'];
 Page({
   data: {
     scanning: false,
+    scanningText: '',
     hasScanned: false,
     autoDiscover: true,
     isIos: false,
@@ -136,7 +137,12 @@ Page({
     const seq = (this.scanSeq || 0) + 1;
     this.scanSeq = seq;
     this.scanPending = true;
-    this.setData({ scanning: true, scannedDevices: [], scanError: '' });
+    this.setData({
+      scanning: true,
+      scanningText: iosListScan ? '请在系统设置的“无线局域网”页等待扫描，看到设备热点后返回小程序' : '',
+      scannedDevices: [],
+      scanError: '',
+    });
     let finished = false;
     const finish = (devices, error) => {
       if (finished || seq !== this.scanSeq) return;
@@ -145,6 +151,7 @@ Page({
       this.clearScan();
       this.setData({
         scanning: false,
+        scanningText: '',
         hasScanned: true,
         scannedDevices: devices || [],
         scanError: error || '',
@@ -159,7 +166,7 @@ Page({
     }
     this.timer = setTimeout(
       () => finish([], iosListScan ? '扫描超时：请在系统设置中进入“无线局域网”页面后返回小程序重试' : ''),
-      iosListScan ? 50000 : 20000,
+      iosListScan ? 65000 : 20000,
     );
     provision
       .scanDeviceAps()
