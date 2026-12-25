@@ -1,5 +1,5 @@
 {
-  "pages": ["pages/home/index", "pages/space/index", "pages/my/index"],
+  "pages": ["pages/home/index", "pages/space/index", "pages/my/index", "pages/device-provision/index"],
   "usingComponents": {},
   "requiredPrivateInfos": ["chooseLocation"],
   "permission": {
@@ -56,11 +56,6 @@
     {
       "root": "pages/add-device",
       "name": "addDevice",
-      "pages": ["index"]
-    },
-    {
-      "root": "pages/device-provision",
-      "name": "deviceProvision",
       "pages": ["index"]
     },
     {
