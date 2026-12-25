@@ -9,8 +9,8 @@ const config = {
   // 设备 AP 配网：硬件首次上电会开启 WiFi 热点，小程序扫描到热点后连上它，
   // 再通过热点内的 HTTP 接口提交家庭 WiFi 的 SSID / 密码。
   provision: {
-    // 扫描时用于识别设备热点的 SSID 前缀（匹配时忽略大小写）
-    apPrefixes: ['Ome-', 'YuanDianOme-'],
+    // 扫描时用于识别设备热点的 SSID 前缀（匹配时忽略大小写；Ome- 为旧热点兼容）
+    apPrefixes: ['YuanDianOme-', 'Ome-'],
     // 设备热点密码；硬件热点为开放热点时留空
     apPassword: '',
     // 设备热点内的配网服务地址与接口路径

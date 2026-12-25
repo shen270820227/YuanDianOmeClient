@@ -14,7 +14,7 @@
   <view class="add-ios-guide" wx:if="{{!scanning && isIos && !scannedDevices.length}}">
     <view class="add-ios-guide__title">请先手动连接设备热点</view>
     <view class="add-ios-guide__step">1. 打开手机「设置 → 无线局域网」</view>
-    <view class="add-ios-guide__step">2. 连接名称为 Ome-xxxx 或 YuanDianOme-xxxx 的设备 WiFi</view>
+      <view class="add-ios-guide__step">2. 连接名称为 YuanDianOme-xxxx 的设备 WiFi</view>
     <view class="add-ios-guide__step">3. 返回本页，点击下方「检测设备热点」</view>
     <view class="add-ios-guide__btn" bindtap="onRescan">检测设备热点</view>
   </view>
