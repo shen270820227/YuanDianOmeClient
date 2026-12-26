@@ -345,12 +345,35 @@ function connectToDeviceAp(ssid) {
     });
 }
 
+function waitForConnectedSsid(ssid, deadline) {
+  return getConnectedWifiInfo().then((wifi) => {
+    if (wifi && wifi.ssid === ssid) return true;
+    if (Date.now() >= deadline) return false;
+    return wait(250).then(() => waitForConnectedSsid(ssid, deadline));
+  });
+}
+
 function connectToHomeWifi(ssid, password) {
   const cfg = provisionConfig();
-  return ensurePrivacyAuth()
-    .then(ensureLocationAuth)
-    .then(startWifi)
-    .then(() => connectWifi(ssid, password, cfg.connectTimeout || 20000));
+  // 板端切换 WiFi 时手机可能已经被系统自动切回家庭网络；此时无需再调
+  // wx.connectWifi（iOS 对已连接的 SSID 仍可能报“无法加入网络”）。
+  return getConnectedWifiInfo().then((wifi) => {
+    if (wifi && wifi.ssid === ssid) return null;
+    return ensurePrivacyAuth()
+      .then(ensureLocationAuth)
+      .then(startWifi)
+      .then(() => connectWifi(ssid, password, cfg.connectTimeout || 20000))
+      .catch((err) => {
+        // iOS 可能在系统已经连上（或即将自动连上）家庭 WiFi 时仍回调
+        // “无法加入网络”。以实际当前 SSID 为准，给系统最多 5 秒确认。
+        const verifyMs = Math.max(0, Number(cfg.homeReconnectVerifyMs != null
+          ? cfg.homeReconnectVerifyMs : 5000));
+        return waitForConnectedSsid(ssid, Date.now() + verifyMs).then((connected) => {
+          if (connected) return null;
+          throw err;
+        });
+      });
+  });
 }
 
 function resolveProvisionUrl(explicitPath) {

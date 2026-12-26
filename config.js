@@ -24,6 +24,8 @@ const config = {
     requestTimeout: 8000,
     // 设备收到配网信息后，手机切回家庭 WiFi 并等待设备联网的时间（毫秒）
     settleDelay: 1200,
+    // wx.connectWifi 报错后，再按手机实际已连接 SSID 确认的等待时间（毫秒）
+    homeReconnectVerifyMs: 5000,
   },
 };
 
